@@ -25,7 +25,7 @@ public class IndexController {
     private final MembresiaService membresiaService;
     private final UsuarioService usuarioService;
 
-    @GetMapping("/")
+    @GetMapping({"/", "/index"})
     public String index(Model model) {
         var planes = planMembresiaService.getPlanes(true);
         var clientes = clienteService.getClientes(false);

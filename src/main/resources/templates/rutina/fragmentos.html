@@ -208,11 +208,11 @@
 
 
 <!-- Fragmento #3: Mi rutina, vista del cliente -->
-<section th:fragment="miRutina">
+<section th:fragment="miRutina" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
     <div class="container">
 
-        <!-- Selector temporal "Ver como cliente" (se reemplaza cuando exista el login) -->
-        <div class="card p-3 mb-4 border-warning">
+        <!-- Selector "Ver como cliente" solo para Administrador -->
+        <div class="card p-3 mb-4 border-warning" sec:authorize="hasRole('ROLE_ADMINISTRADOR')">
             <form method="get" th:action="@{/rutina/mi-rutina}" class="row g-2 align-items-center">
                 <div class="col-auto">
                     <span class="badge bg-warning text-dark">

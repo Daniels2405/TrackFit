@@ -1,0 +1,162 @@
+<!-- Fragmento #1: Botón y modal para agregar constante -->
+<section th:fragment="agregar">
+    <div class="container mb-4">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <button type="button"
+                        class="btn btn-primary px-4 py-2 shadow-sm"
+                        sec:authorize="hasRole('ROLE_ADMINISTRADOR')"
+                        data-bs-toggle="modal"
+                        data-bs-target="#agregarConstanteModal">
+                    <i class="fa-solid fa-plus me-1"></i> [[#{constante.agregar}]]
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="agregarConstanteModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 shadow">
+                <div class="modal-header bg-dark text-white rounded-top-4">
+                    <h5 class="modal-title fw-bold">
+                        <i class="fa-solid fa-sliders text-warning me-2"></i> [[#{constante.agregar}]]
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" th:aria-label="#{accion.cerrar}"></button>
+                </div>
+                <form th:action="@{/constante/guardar}" th:object="${constante}" method="post">
+                    <div class="modal-body p-4">
+                        <div class="mb-3">
+                            <label for="atributo" class="form-label fw-semibold">[[#{constante.atributo}]] *</label>
+                            <input type="text" id="atributo" class="form-control" name="atributo" maxlength="25" required/>
+                        </div>
+                        <div class="mb-3">
+                            <label for="valor" class="form-label fw-semibold">[[#{constante.valor}]] *</label>
+                            <input type="text" id="valor" class="form-control" name="valor" maxlength="150" required/>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light rounded-bottom-4">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="fa-solid fa-xmark me-1"></i> [[#{accion.cerrar}]]
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa-solid fa-floppy-disk me-1"></i> [[#{accion.guardar}]]
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Fragmento #2: Listado de constantes -->
+<section th:fragment="listado">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-9">
+                <div class="card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold text-dark mb-0">
+                            <i class="fa-solid fa-list text-primary me-2"></i> [[#{constante.listado}]]
+                        </h5>
+                    </div>
+
+                    <div th:if="${constantes != null and !constantes.empty}" class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>[[#{constante.atributo}]]</th>
+                                    <th>[[#{constante.valor}]]</th>
+                                    <th class="text-end" sec:authorize="hasRole('ROLE_ADMINISTRADOR')">[[#{accion.acciones}]]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="c : ${constantes}">
+                                    <td class="text-muted small" th:text="${c.idConstante}">1</td>
+                                    <td class="fw-bold" th:text="${c.atributo}">servidor.http</td>
+                                    <td th:text="${c.valor}">http://localhost</td>
+                                    <td class="text-end text-nowrap" sec:authorize="hasRole('ROLE_ADMINISTRADOR')">
+                                        <a th:href="@{/constante/modificar/{id}(id=${c.idConstante})}"
+                                           class="btn btn-sm btn-outline-primary"
+                                           th:title="#{accion.actualizar}">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </a>
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-danger"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#confirmModal"
+                                                th:data-bs-id="${c.idConstante}"
+                                                th:data-bs-descripcion="${c.atributo}"
+                                                th:data-bs-action="@{/constante/eliminar}"
+                                                data-bs-param="idConstante"
+                                                th:title="#{accion.eliminar}">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div th:if="${constantes == null or constantes.empty}" class="text-center p-4 text-muted">
+                        <i class="fa-solid fa-sliders fs-2 mb-2 text-secondary"></i>
+                        <p class="mb-0">[[#{lista.vacia}]]</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-3">
+                <div class="card card-total p-4 text-center border-0 shadow-sm text-white">
+                    <div class="card-body py-2">
+                        <i class="fa-solid fa-sliders display-5 text-warning mb-2"></i>
+                        <h6 class="text-uppercase tracking-wider text-white-50 small mb-1">[[#{constante.total}]]</h6>
+                        <h2 class="display-5 fw-bold mb-0" th:text="${totalConstantes}">0</h2>
+                        <small class="text-white-50 mt-1 d-block">[[#{constante.total.detalle}]]</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Fragmento #3: Editar constante -->
+<section th:fragment="editar">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-7 col-lg-6">
+                <form method="POST" th:action="@{/constante/guardar}" th:object="${constante}">
+                    <input type="hidden" name="idConstante" th:field="*{idConstante}"/>
+
+                    <div class="mb-3">
+                        <a th:href="@{/constante/listado}" class="btn btn-outline-secondary btn-sm">
+                            <i class="fa-solid fa-arrow-left me-1"></i> [[#{accion.regresar}]]
+                        </a>
+                    </div>
+
+                    <div class="card shadow border-0 rounded-4">
+                        <div class="card-header bg-dark text-white py-3 rounded-top-4">
+                            <h5 class="fw-bold mb-0">
+                                <i class="fa-solid fa-pen-to-square text-warning me-2"></i> [[#{accion.actualizar}]]
+                            </h5>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="mb-3">
+                                <label for="atributoEdit" class="form-label fw-semibold">[[#{constante.atributo}]] *</label>
+                                <input type="text" id="atributoEdit" class="form-control" name="atributo" th:field="*{atributo}" maxlength="25" required/>
+                            </div>
+                            <div class="mb-2">
+                                <label for="valorEdit" class="form-label fw-semibold">[[#{constante.valor}]] *</label>
+                                <input type="text" id="valorEdit" class="form-control" name="valor" th:field="*{valor}" maxlength="150" required/>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-light text-end rounded-bottom-4 p-3">
+                            <button type="submit" class="btn btn-success px-4">
+                                <i class="fa-solid fa-floppy-disk me-1"></i> [[#{accion.guardar}]]
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>

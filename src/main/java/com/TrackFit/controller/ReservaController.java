@@ -6,6 +6,7 @@ package com.TrackFit.controller;
 import java.util.Locale;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,6 +19,7 @@ import com.TrackFit.domain.Reserva;
 import com.TrackFit.service.ClienteService;
 import com.TrackFit.service.HorarioService;
 import com.TrackFit.service.ReservaService;
+import com.TrackFit.service.UsuarioService;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -31,14 +33,21 @@ public class ReservaController {
     private final ReservaService reservaService;
     private final ClienteService clienteService;
     private final HorarioService horarioService;
+    private final UsuarioService usuarioService;
     private final MessageSource messageSource;
 
     // HU11: actividades disponibles para el cliente + sus reservas
     @GetMapping("/disponibles")
     public String disponibles(@RequestParam(value = "cedula", required = false) String cedula,
+                              Authentication authentication,
                               Model model) {
 
-        model.addAttribute("clientes", clienteService.getClientes(true));
+        boolean puedeElegirCliente = usuarioService.tieneAlgunRol(authentication, "ADMINISTRADOR", "RECEPCION");
+        if (puedeElegirCliente) {
+            model.addAttribute("clientes", clienteService.getClientes(true));
+        } else {
+            cedula = usuarioService.getCedulaPorAuthentication(authentication);
+        }
         model.addAttribute("cedula", cedula);
 
         if (cedula != null && !cedula.isBlank()) {
@@ -57,9 +66,13 @@ public class ReservaController {
 
     // HU12: el cliente reserva un espacio
     @PostMapping("/reservar")
-    public String reservar(@RequestParam("cedula") String cedula,
+    public String reservar(@RequestParam(value = "cedula", required = false) String cedula,
                            @RequestParam(value = "idHorario", required = false) Integer idHorario,
+                           Authentication authentication,
                            RedirectAttributes redirectAttributes) {
+        if (!usuarioService.tieneAlgunRol(authentication, "ADMINISTRADOR", "RECEPCION")) {
+            cedula = usuarioService.getCedulaPorAuthentication(authentication);
+        }
         try {
             reservaService.reservar(cedula, idHorario);
             redirectAttributes.addFlashAttribute("todoOk",
@@ -72,7 +85,9 @@ public class ReservaController {
                     messageSource.getMessage("error.general", null, LocaleContextHolder.getLocale()));
         }
 
-        redirectAttributes.addAttribute("cedula", cedula);
+        if (cedula != null) {
+            redirectAttributes.addAttribute("cedula", cedula);
+        }
         return "redirect:/reserva/disponibles";
     }
 
@@ -105,9 +120,13 @@ public class ReservaController {
 
     // HU13: el cliente cancela una reserva
     @PostMapping("/cancelar")
-    public String cancelar(@RequestParam("cedula") String cedula,
+    public String cancelar(@RequestParam(value = "cedula", required = false) String cedula,
                            @RequestParam(value = "idReserva", required = false) Integer idReserva,
+                           Authentication authentication,
                            RedirectAttributes redirectAttributes) {
+        if (!usuarioService.tieneAlgunRol(authentication, "ADMINISTRADOR", "RECEPCION")) {
+            cedula = usuarioService.getCedulaPorAuthentication(authentication);
+        }
         try {
             reservaService.cancelar(cedula, idReserva);
             redirectAttributes.addFlashAttribute("todoOk",
@@ -120,7 +139,9 @@ public class ReservaController {
                     messageSource.getMessage("error.general", null, LocaleContextHolder.getLocale()));
         }
 
-        redirectAttributes.addAttribute("cedula", cedula);
+        if (cedula != null) {
+            redirectAttributes.addAttribute("cedula", cedula);
+        }
         return "redirect:/reserva/disponibles";
     }
 }

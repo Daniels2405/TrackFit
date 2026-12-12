@@ -11,6 +11,7 @@ import java.time.LocalDate;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -43,7 +44,7 @@ public class PagoController {
     }
 
     @PostMapping("/guardar")
-    public String guardar(Pago pago, RedirectAttributes redirectAttributes) {
+    public String guardar(Pago pago, Authentication authentication, RedirectAttributes redirectAttributes) {
 
         try {
             if (pago.getMembresia() == null
@@ -81,11 +82,11 @@ public class PagoController {
                 pago.setFecha(LocalDate.now());
             }
 
-            Usuario recepcion = usuarioService.getUsuario("100000002")
+            Usuario usuarioRegistra = (authentication != null ? usuarioService.getUsuarioPorUsername(authentication.getName()) : java.util.Optional.<Usuario>empty())
                     .orElseThrow(()
                             -> new IllegalArgumentException("pago.error.recepcion"));
 
-            pago.setUsuarioRegistra(recepcion);
+            pago.setUsuarioRegistra(usuarioRegistra);
 
             pagoService.save(pago);
 

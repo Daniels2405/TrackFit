@@ -46,7 +46,8 @@ body {
 .navbar-trackfit .nav-link {
   color: #D1D8DB !important;
   font-weight: 500;
-  padding: 0.6rem 1rem !important;
+  padding: 0.5rem 0.75rem !important;
+  white-space: nowrap;
   transition: color 0.2s ease-in-out;
 }
 

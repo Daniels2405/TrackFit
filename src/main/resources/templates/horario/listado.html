@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
 
     <!-- Incluye los estilos generales de TrackFit -->
     <head th:replace="~{general/fragmentos :: head}"></head>
@@ -23,8 +24,8 @@
                 <span th:text="${error}"></span>
             </div>
 
-            <!-- Formulario para registrar un nuevo horario -->
-            <div class="card shadow-sm mb-4">
+            <!-- Formulario para registrar un nuevo horario (solo Administrador) -->
+            <div class="card shadow-sm mb-4" sec:authorize="hasRole('ROLE_ADMINISTRADOR')">
 
                 <div class="card-header bg-dark text-white">
                     <h5 class="mb-0">[[#{horario.registrar}]]</h5>

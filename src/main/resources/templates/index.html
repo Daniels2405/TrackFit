@@ -18,8 +18,26 @@
         </section>
 
         <div class="container mb-5">
-            <!-- Tarjetas de Métricas Rápidas -->
-            <div class="row g-4 mb-5">
+            <!-- Tarjeta de bienvenida e inicio de sesión para visitantes no autenticados -->
+            <div class="card p-4 mb-5 border-0 shadow-sm bg-light" sec:authorize="!isAuthenticated()">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <h4 class="fw-bold mb-1">[[#{login.bienvenido}]]</h4>
+                        <p class="text-muted mb-0">[[#{index.acceso.texto}]]</p>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a th:href="@{/login}" class="btn btn-primary px-4">
+                            <i class="fa-solid fa-arrow-right-to-bracket me-1"></i> [[#{login.titulo}]]
+                        </a>
+                        <a th:href="@{/registro/nuevo}" class="btn btn-outline-primary px-4">
+                            <i class="fa-solid fa-user-plus me-1"></i> [[#{accion.registrar}]]
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tarjetas de Métricas Rápidas (solo personal administrativo y recepción) -->
+            <div class="row g-4 mb-5" sec:authorize="hasAnyRole('ROLE_ADMINISTRADOR', 'ROLE_RECEPCION')">
                 <div class="col-sm-6 col-lg-3">
                     <div class="card p-3 border-0 shadow-sm h-100">
                         <div class="d-flex align-items-center gap-3">
@@ -78,9 +96,9 @@
             </div>
 
             <!-- Módulos de Acceso Rápido por Rol -->
-            <div class="row g-4 mb-5">
+            <div class="row g-4 mb-5" sec:authorize="isAuthenticated()">
                 <!-- Panel de Recepción -->
-                <div class="col-md-6">
+                <div class="col-md-6" sec:authorize="hasAnyRole('ROLE_ADMINISTRADOR', 'ROLE_RECEPCION')">
                     <div class="card p-4 h-100 border-start border-4 border-primary">
                         <div class="d-flex align-items-center gap-2 mb-3">
                             <span class="badge bg-primary px-3 py-2 rounded-pill">[[#{rol.RECEPCION}]]</span>
@@ -99,7 +117,7 @@
                 </div>
 
                 <!-- Panel de Administración -->
-                <div class="col-md-6">
+                <div class="col-md-6" sec:authorize="hasRole('ROLE_ADMINISTRADOR')">
                     <div class="card p-4 h-100 border-start border-4 border-warning">
                         <div class="d-flex align-items-center gap-2 mb-3">
                             <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">[[#{rol.ADMINISTRADOR}]]</span>
@@ -116,6 +134,53 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Panel de Entrenador -->
+                <div class="col-md-6" sec:authorize="hasAnyRole('ROLE_ADMINISTRADOR', 'ROLE_ENTRENADOR')">
+                    <div class="card p-4 h-100 border-start border-4 border-success">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <span class="badge bg-success px-3 py-2 rounded-pill">[[#{rol.ENTRENADOR}]]</span>
+                            <h5 class="fw-bold mb-0 text-dark">[[#{index.entrenador.titulo}]]</h5>
+                        </div>
+                        <p class="text-muted small mb-4">[[#{index.entrenador.texto}]]</p>
+                        <div class="d-flex flex-wrap gap-2 mt-auto">
+                            <a th:href="@{/rutina/listado}" class="btn btn-success">
+                                <i class="fa-solid fa-dumbbell me-1"></i> [[#{menu.rutinas}]]
+                            </a>
+                            <a th:href="@{/progreso/listado}" class="btn btn-outline-success">
+                                <i class="fa-solid fa-weight-scale me-1"></i> [[#{menu.progreso}]]
+                            </a>
+                            <a th:href="@{/reserva/inscritos}" class="btn btn-outline-secondary">
+                                <i class="fa-solid fa-clipboard-list me-1"></i> [[#{menu.inscritos}]]
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel de Cliente -->
+                <div class="col-md-6" sec:authorize="hasAnyRole('ROLE_ADMINISTRADOR', 'ROLE_CLIENTE')">
+                    <div class="card p-4 h-100 border-start border-4 border-info">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <span class="badge bg-info text-dark px-3 py-2 rounded-pill">[[#{rol.CLIENTE}]]</span>
+                            <h5 class="fw-bold mb-0 text-dark">[[#{index.cliente.titulo}]]</h5>
+                        </div>
+                        <p class="text-muted small mb-4">[[#{index.cliente.texto}]]</p>
+                        <div class="d-flex flex-wrap gap-2 mt-auto">
+                            <a th:href="@{/reserva/disponibles}" class="btn btn-info text-dark fw-semibold">
+                                <i class="fa-solid fa-calendar-check me-1"></i> [[#{menu.reservas}]]
+                            </a>
+                            <a th:href="@{/rutina/mi-rutina}" class="btn btn-outline-primary">
+                                <i class="fa-solid fa-person-running me-1"></i> [[#{rutina.mi.rutina}]]
+                            </a>
+                            <a th:href="@{/progreso/listado}" class="btn btn-outline-secondary">
+                                <i class="fa-solid fa-weight-scale me-1"></i> [[#{menu.progreso}]]
+                            </a>
+                            <a th:href="@{/membresia/consulta}" class="btn btn-outline-dark">
+                                <i class="fa-solid fa-id-badge me-1"></i> [[#{menu.mi.membresia}]]
+                            </a>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- Vista Previa de Planes Disponibles -->
@@ -125,7 +190,7 @@
                         <h4 class="fw-bold mb-1">[[#{index.planes.titulo}]]</h4>
                         <p class="text-muted small mb-0">[[#{index.planes.subtitulo}]]</p>
                     </div>
-                    <a th:href="@{/plan/listado}" class="btn btn-sm btn-outline-primary">
+                    <a th:href="@{/plan/listado}" class="btn btn-sm btn-outline-primary" sec:authorize="hasRole('ROLE_ADMINISTRADOR')">
                         [[#{index.planes.catalogo}]] <i class="fa-solid fa-arrow-right ms-1"></i>
                     </a>
                 </div>
@@ -153,7 +218,7 @@
                                 </li>
                             </ul>
 
-                            <div class="pt-3 border-top mt-auto">
+                            <div class="pt-3 border-top mt-auto" sec:authorize="hasAnyRole('ROLE_ADMINISTRADOR', 'ROLE_RECEPCION')">
                                 <a th:href="@{/membresia/listado}" class="btn btn-sm btn-outline-primary w-100">
                                     <i class="fa-solid fa-id-card me-1"></i> [[#{index.planes.asignar}]]
                                 </a>

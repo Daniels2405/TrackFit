@@ -1,0 +1,126 @@
+<section th:fragment="asignar" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <div class="container">
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="fa-solid fa-magnifying-glass text-warning me-2"></i> [[#{accion.buscar_usuario}]]</h5>
+            </div>
+            <div class="card-body">
+                <form method="GET" th:action="@{/usuario_rol/buscar}" class="row g-3 align-items-end">
+                    <div class="col-md-5">
+                        <label for="usernameInput" class="form-label fw-semibold">[[#{usuario.username}]] *</label>
+                        <input type="text"
+                               id="usernameInput"
+                               name="username"
+                               th:value="${usernameBuscado}"
+                               class="form-control"
+                               required/>
+                    </div>
+                    <div class="col-md-auto">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa-solid fa-magnifying-glass me-1"></i> [[#{accion.buscar}]]
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="row g-4" th:if="${usuario != null and usuario.cedula != null}">
+            <div class="col-lg-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fa-solid fa-circle-user me-2"></i> [[#{plantilla.tusuario}]]</h5>
+                    </div>
+                    <div class="card-body text-center">
+                        <img th:if="${usuario.rutaImagenPerfil != null and !usuario.rutaImagenPerfil.isEmpty()}"
+                             th:src="@{${usuario.rutaImagenPerfil}}"
+                             alt="Imagen de Usuario"
+                             class="img-fluid rounded-circle mb-3 border"
+                             style="width: 120px; height: 120px; object-fit: cover;"/>
+                        <div th:unless="${usuario.rutaImagenPerfil != null and !usuario.rutaImagenPerfil.isEmpty()}"
+                             class="mb-3 text-secondary">
+                            <i class="fa-solid fa-circle-user" style="font-size: 5rem;"></i>
+                        </div>
+
+                        <ul class="list-group list-group-flush text-start">
+                            <li class="list-group-item">
+                                <strong>[[#{usuario.username}]]:</strong> [[${usuario.username}]]
+                            </li>
+                            <li class="list-group-item">
+                                <strong>[[#{usuario.nombre.completo}]]:</strong> [[${usuario.nombreCompleto}]]
+                            </li>
+                            <li class="list-group-item">
+                                <strong>[[#{usuario.correo}]]:</strong> [[${usuario.correo}]]
+                            </li>
+                            <li class="list-group-item">
+                                <strong>[[#{usuario.telefono}]]:</strong> [[${usuario.telefono} ?: '-']]
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0"><i class="fa-solid fa-circle-check me-2"></i> [[#{role.usuario}]]</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div th:if="${#lists.isEmpty(rolesAsignados)}" class="p-3 text-center text-muted">
+                            [[#{role.no_asignados}]]
+                        </div>
+                        <table th:unless="${#lists.isEmpty(rolesAsignados)}" class="table table-striped align-middle mb-0">
+                            <tbody>
+                                <tr th:each="rol : ${rolesAsignados}">
+                                    <td class="ps-3 fw-medium">[[${rol.rol}]]</td>
+                                    <td sec:authorize="hasRole('ROLE_ADMINISTRADOR')" class="text-end pe-3">
+                                        <form method="get" th:action="@{/usuario_rol/eliminar}">
+                                            <input type="hidden" name="idRol" th:value="${rol.idRol}"/>
+                                            <input type="hidden" name="username" th:value="${usuario.username}"/>
+                                            <button class="btn btn-sm btn-outline-danger" type="submit" th:title="#{accion.eliminar_rol}">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fa-solid fa-square-plus me-2"></i> [[#{role.total}]]</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div th:if="${#lists.isEmpty(rolesDisponibles)}" class="p-3 text-center text-muted">
+                            [[#{role.todos_asignados}]]
+                        </div>
+                        <table th:unless="${#lists.isEmpty(rolesDisponibles)}" class="table table-striped align-middle mb-0">
+                            <tbody>
+                                <tr th:each="rol : ${rolesDisponibles}">
+                                    <td class="ps-3 fw-medium">[[${rol}]]</td>
+                                    <td sec:authorize="hasRole('ROLE_ADMINISTRADOR')" class="text-end pe-3">
+                                        <form method="get" th:action="@{/usuario_rol/agregar}">
+                                            <input type="hidden" name="nombreRol" th:value="${rol}"/>
+                                            <input type="hidden" name="username" th:value="${usuario.username}"/>
+                                            <button class="btn btn-sm btn-outline-success" type="submit" th:title="#{accion.agregar_rol}">
+                                                <i class="fa-solid fa-plus"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert alert-warning" role="alert" th:if="${usuario == null and usernameBuscado != null}">
+            <i class="fa-solid fa-triangle-exclamation me-1"></i>
+            [[#{role.no_encontrado(${usernameBuscado})}]]
+        </div>
+    </div>
+</section>

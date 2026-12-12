@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <head th:replace="~{general/fragmentos :: head}"/>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"/>
+
+        <div class="container my-5">
+            <div class="row justify-content-center">
+                <div class="col-md-5 col-lg-4">
+                    <div class="card shadow-lg border-0 rounded-4">
+                        <div class="card-header bg-dark text-white text-center py-4 rounded-top-4 border-bottom border-warning border-3">
+                            <div class="d-inline-flex align-items-center justify-content-center p-3 rounded-circle bg-white bg-opacity-10 mb-2 text-warning">
+                                <i class="fa-solid fa-dumbbell fs-3"></i>
+                            </div>
+                            <h3 class="fw-bold mb-1">Track<span class="text-warning">Fit</span></h3>
+                            <small class="text-white-50">[[#{login.titulo}]]</small>
+                        </div>
+                        <div class="card-body p-4">
+                            <!-- Alerta de Error de autenticación -->
+                            <div th:if="${param.error != null}" class="alert alert-danger d-flex align-items-center gap-2 mb-3" role="alert">
+                                <i class="fa-solid fa-circle-exclamation fs-5 flex-shrink-0"></i>
+                                <div>[[#{login.error}]]</div>
+                            </div>
+
+                            <!-- Alerta de Cierre de sesión exitoso -->
+                            <div th:if="${param.logout != null}" class="alert alert-success d-flex align-items-center gap-2 mb-3" role="alert">
+                                <i class="fa-solid fa-circle-check fs-5 flex-shrink-0"></i>
+                                <div>[[#{login.logout}]]</div>
+                            </div>
+
+                            <!-- Alerta de Activación exitosa -->
+                            <div th:if="${todoOk != null}" class="alert alert-success d-flex align-items-center gap-2 mb-3" role="alert">
+                                <i class="fa-solid fa-circle-check fs-5 flex-shrink-0"></i>
+                                <div th:text="${todoOk}"></div>
+                            </div>
+
+                            <!-- Formulario de inicio de sesión -->
+                            <form method="POST" th:action="@{/login}">
+                                <div class="mb-3">
+                                    <label for="username" class="form-label fw-semibold text-muted small">
+                                        <i class="fa-solid fa-user me-1 text-primary"></i> [[#{login.usuario}]]
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light border-end-0">
+                                            <i class="fa-solid fa-user-lock text-muted"></i>
+                                        </span>
+                                        <input class="form-control border-start-0" id="username" type="text" name="username"
+                                               th:placeholder="#{login.usuario}" required autofocus/>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label for="password" class="form-label fw-semibold text-muted small">
+                                        <i class="fa-solid fa-key me-1 text-primary"></i> [[#{login.contrasena}]]
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light border-end-0">
+                                            <i class="fa-solid fa-lock text-muted"></i>
+                                        </span>
+                                        <input class="form-control border-start-0" id="password" type="password" name="password"
+                                               th:placeholder="#{login.contrasena}" required/>
+                                    </div>
+                                </div>
+
+                                <div class="d-grid mb-3">
+                                    <button class="btn btn-primary py-2 fw-semibold d-flex align-items-center justify-content-center gap-2 shadow-sm" type="submit">
+                                        <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                                        <span>[[#{login.titulo}]]</span>
+                                    </button>
+                                </div>
+
+                                <div class="d-flex justify-content-between gap-2 mb-3">
+                                    <a th:href="@{/registro/nuevo}" class="btn btn-outline-primary btn-sm flex-fill">
+                                        <i class="fa-solid fa-user-plus me-1"></i> [[#{accion.registrar}]]
+                                    </a>
+                                    <a th:href="@{/registro/recordar}" class="btn btn-outline-info btn-sm flex-fill">
+                                        <i class="fa-solid fa-envelope me-1"></i> [[#{accion.recordar}]]
+                                    </a>
+                                </div>
+
+                                <div class="text-center">
+                                    <a th:href="@{/}" class="text-decoration-none text-muted small">
+                                        <i class="fa-solid fa-arrow-left me-1"></i> [[#{accion.cancelar}]]
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer th:replace="~{general/fragmentos :: footer}"/>
+    </body>
+</html>

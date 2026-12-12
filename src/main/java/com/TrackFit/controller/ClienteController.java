@@ -70,7 +70,17 @@ public class ClienteController {
             mensaje = "cliente.error.correo.existe";
         }
 
-        if (bindingResult.hasErrors()) {
+        // Validación de contraseña obligatoria en creación; opcional en edición
+        boolean passwordVaciaEnEdicion = modoEdicion && (cliente.getPassword() == null || cliente.getPassword().isBlank());
+        if (!modoEdicion && (cliente.getPassword() == null || cliente.getPassword().isBlank())) {
+            mensaje = "cliente.error.password.obligatoria";
+        }
+
+        boolean tieneErroresValidacion = bindingResult.getFieldErrors().stream()
+                .anyMatch(err -> !(passwordVaciaEnEdicion && "password".equals(err.getField())))
+                || bindingResult.hasGlobalErrors();
+
+        if (tieneErroresValidacion || (!modoEdicion && (cliente.getPassword() == null || cliente.getPassword().isBlank()))) {
             tipo = "error";
         } else {
             try {

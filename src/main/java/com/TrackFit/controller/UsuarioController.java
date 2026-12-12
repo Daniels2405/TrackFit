@@ -76,12 +76,23 @@ public class UsuarioController {
             mensaje = "usuario.error.correo.existe";
         }
 
+        // Validación de contraseña obligatoria solo en creación
+        boolean passwordVaciaEnEdicion = modoEdicion && (usuario.getPassword() == null || usuario.getPassword().isBlank());
+        if (!modoEdicion && (usuario.getPassword() == null || usuario.getPassword().isBlank())) {
+            mensaje = "usuario.error.password.obligatoria";
+        }
+
         // Validación de rol obligatorio
-        if (rolesIds == null || rolesIds.isEmpty()) {
+        boolean sinRoles = rolesIds == null || rolesIds.isEmpty();
+        if (sinRoles) {
             mensaje = "usuario.error.rol.obligatorio";
         }
 
-        if (bindingResult.hasErrors()) {
+        boolean tieneErroresValidacion = bindingResult.getFieldErrors().stream()
+                .anyMatch(err -> !(passwordVaciaEnEdicion && "password".equals(err.getField())))
+                || bindingResult.hasGlobalErrors();
+
+        if (tieneErroresValidacion || sinRoles || (!modoEdicion && (usuario.getPassword() == null || usuario.getPassword().isBlank()))) {
             tipo = "error";
         } else {
             try {

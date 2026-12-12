@@ -1,9 +1,9 @@
 <!-- Fragmento #1: Actividades disponibles (HU11), reservar (HU12) y mis reservas -->
-<section th:fragment="disponibles">
+<section th:fragment="disponibles" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
     <div class="container">
 
-        <!-- Selector temporal "Ver como cliente" (se reemplaza cuando exista el login) -->
-        <div class="card p-3 mb-4 border-warning">
+        <!-- Selector "Ver como cliente" solo para Administrador y Recepción -->
+        <div class="card p-3 mb-4 border-warning" sec:authorize="hasAnyRole('ROLE_ADMINISTRADOR', 'ROLE_RECEPCION')">
             <form method="get" th:action="@{/reserva/disponibles}" class="row g-2 align-items-center">
                 <div class="col-auto">
                     <span class="badge bg-warning text-dark">
