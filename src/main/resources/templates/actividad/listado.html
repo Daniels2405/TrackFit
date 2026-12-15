@@ -34,7 +34,8 @@
                 <div class="card-body">
 
                     <form th:action="@{/actividad/guardar}"
-                          method="post">
+                          method="post"
+                          enctype="multipart/form-data">
 
                         <!-- Nombre de la actividad -->
                         <div class="mb-3">
@@ -59,16 +60,23 @@
                                       rows="3"></textarea>
                         </div>
 
-                        <!-- Dirección de la imagen de la actividad -->
+                        <!-- Imagen de la actividad (Firebase Storage) -->
                         <div class="mb-3">
-                            <label class="form-label">
-                                [[#{actividad.ruta.imagen}]] [[#{general.opcional}]]
+                            <label for="actividadImagenFile" class="form-label">
+                                <i class="fa-regular fa-image text-primary me-1"></i> [[#{imagen.archivo}]] [[#{general.opcional}]]
                             </label>
 
-                            <input type="text"
-                                   name="rutaImagen"
+                            <div class="mb-2 d-none" data-preview-box="actividadImagenPreview">
+                                <img id="actividadImagenPreview" alt="Vista previa" class="rounded-3 border object-fit-cover" style="max-height: 150px;"/>
+                            </div>
+
+                            <input type="file"
+                                   id="actividadImagenFile"
+                                   name="imagenFile"
                                    class="form-control"
-                                   maxlength="1024">
+                                   accept="image/*"
+                                   data-preview="actividadImagenPreview">
+                            <small class="text-muted">[[#{imagen.ayuda}]]</small>
                         </div>
 
                         <!-- Botón para guardar la actividad -->
@@ -89,6 +97,7 @@
                     <thead class="table-dark">
                         <tr>
                             <th>[[#{general.id}]]</th>
+                            <th>[[#{imagen.archivo}]]</th>
                             <th>[[#{actividad.nombre}]]</th>
                             <th>[[#{actividad.descripcion}]]</th>
                             <th>[[#{general.estado}]]</th>
@@ -101,6 +110,16 @@
                         <tr th:each="a : ${actividades}">
 
                             <td th:text="${a.idActividad}"></td>
+
+                            <td>
+                                <img th:if="${a.rutaImagen != null and !a.rutaImagen.isBlank()}"
+                                     th:src="${a.rutaImagen}"
+                                     th:alt="${a.nombre}"
+                                     width="48" height="48"
+                                     class="rounded-3 border object-fit-cover"/>
+                                <i th:unless="${a.rutaImagen != null and !a.rutaImagen.isBlank()}"
+                                   class="fa-regular fa-image text-muted fs-4"></i>
+                            </td>
 
                             <td th:text="${a.nombre}"></td>
 
@@ -123,7 +142,7 @@
 
                         <!-- Mensaje cuando no existen actividades -->
                         <tr th:if="${#lists.isEmpty(actividades)}">
-                            <td colspan="4" class="text-center">
+                            <td colspan="5" class="text-center">
                                 [[#{actividad.lista.vacia}]]
                             </td>
                         </tr>

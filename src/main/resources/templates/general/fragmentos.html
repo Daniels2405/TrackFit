@@ -3,6 +3,7 @@
     <title>[[#{aplicacion.titulo}]] - [[#{aplicacion.eslogan}]]</title>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="icon" type="image/jpeg" th:href="@{/img/logo/Logo.jpeg}"/>
 
     <!-- Textos traducidos para las alertas de validación del navegador (los usa trackfit.js) -->
     <meta name="tf-validacion"
@@ -32,10 +33,9 @@
 <header th:fragment="header" class="header d-print-none" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
     <nav class="navbar navbar-expand-lg navbar-dark navbar-trackfit py-2">
         <div class="container">
-            <!-- Logotipo de la aplicación con icono y acento dorado -->
-            <a th:href="@{/}" class="navbar-brand d-flex align-items-center gap-2 fs-4">
-                <i class="fa-solid fa-dumbbell"></i>
-                <span>Track<span class="text-warning">Fit</span></span>
+            <!-- Logotipo oficial de TrackFit -->
+            <a th:href="@{/}" class="navbar-brand d-flex align-items-center gap-2 py-0">
+                <img th:src="@{/img/logo/Logo.jpeg}" alt="TrackFit" class="tf-navbar-logo"/>
             </a>
 
             <!-- Botón colapsable para pantallas móviles -->
@@ -163,6 +163,11 @@
                                     <i class="fa-solid fa-layer-group me-2 text-primary"></i>[[#{menu.planes}]]
                                 </a>
                             </li>
+                            <li>
+                                <a class="dropdown-item" th:href="@{/promocion/listado}">
+                                    <i class="fa-solid fa-bullhorn me-2 text-primary"></i>[[#{menu.promociones}]]
+                                </a>
+                            </li>
                             <li><hr class="dropdown-divider"/></li>
                             <li>
                                 <a class="dropdown-item" th:href="@{/usuario/listado}">
@@ -270,6 +275,9 @@
 <!-- Fragmento #4: Footer de la aplicación -->
 <footer th:fragment="footer" class="py-4 mt-5 text-center d-print-none">
     <div class="container">
+        <div class="mb-2">
+            <img th:src="@{/img/logo/Logo.jpeg}" alt="TrackFit" class="tf-footer-logo"/>
+        </div>
         <p class="mb-1 fw-semibold text-white">TrackFit &copy; 2026 · [[#{aplicacion.eslogan}]]</p>
         <small class="text-white-50">[[#{nombre.equipo}]]</small>
     </div>

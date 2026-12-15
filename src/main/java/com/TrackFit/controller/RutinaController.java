@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.TrackFit.service.ClienteService;
 import com.TrackFit.service.RutinaService;
@@ -65,11 +66,12 @@ public class RutinaController {
                         @RequestParam("cedulaEntrenador") String cedulaEntrenador,
                         @RequestParam("nombre") String nombre,
                         @RequestParam(value = "observaciones", required = false) String observaciones,
+                        @RequestParam(value = "imagenFile", required = false) MultipartFile imagenFile,
                         RedirectAttributes redirectAttributes) {
         try {
-            rutinaService.crearRutina(cedulaCliente, cedulaEntrenador, nombre, observaciones);
+            rutinaService.crearRutina(cedulaCliente, cedulaEntrenador, nombre, observaciones, imagenFile);
             mostrarMensaje(redirectAttributes, "todoOk", "accion.guardado.ok");
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             mostrarMensaje(redirectAttributes, "error", e.getMessage());
         } catch (Exception e) {
             mostrarMensaje(redirectAttributes, "error", "error.general");

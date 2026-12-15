@@ -5,6 +5,7 @@ import java.util.Locale;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -12,11 +13,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.TrackFit.domain.Usuario;
 import com.TrackFit.service.ClienteService;
 
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -48,6 +51,9 @@ public class ClienteController {
     public String guardar(@Valid Usuario cliente,
                           BindingResult bindingResult,
                           @RequestParam(value = "modoEdicion", defaultValue = "false") boolean modoEdicion,
+                          @RequestParam(value = "imagenFile", required = false) MultipartFile imagenFile,
+                          Authentication authentication,
+                          HttpSession session,
                           RedirectAttributes redirectAttributes) {
         String tipo = "error";
         String mensaje = "form.datos.invalidos";
@@ -84,12 +90,18 @@ public class ClienteController {
             tipo = "error";
         } else {
             try {
-                clienteService.saveCliente(cliente, modoEdicion);
+                Usuario guardado = clienteService.saveCliente(cliente, modoEdicion, imagenFile);
+                if (authentication != null && authentication.getName().equals(guardado.getUsername())) {
+                    session.setAttribute("imagenUsuario", guardado.getRutaImagenPerfil());
+                }
                 tipo = "todoOk";
                 mensaje = modoEdicion ? "accion.actualizado.ok" : "accion.guardado.ok";
             } catch (IllegalStateException e) {
                 tipo = "error";
-                mensaje = "cliente.error.rol.no.configurado";
+                mensaje = "imagen.error.subida".equals(e.getMessage()) ? e.getMessage() : "cliente.error.rol.no.configurado";
+            } catch (IllegalArgumentException e) {
+                tipo = "error";
+                mensaje = e.getMessage() != null ? e.getMessage() : "error.general";
             } catch (Exception e) {
                 tipo = "error";
                 mensaje = "error.general";

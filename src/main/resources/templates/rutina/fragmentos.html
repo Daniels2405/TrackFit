@@ -60,6 +60,12 @@
                             [[${rutinaVigente.observaciones}]]
                         </p>
 
+                        <!-- Imagen de apoyo de la rutina -->
+                        <div th:if="${rutinaVigente.rutaImagen != null and !rutinaVigente.rutaImagen.isBlank()}" class="mb-3">
+                            <img th:src="${rutinaVigente.rutaImagen}" th:alt="${rutinaVigente.nombre}"
+                                 class="rounded-3 border object-fit-cover w-100" style="max-height: 220px;"/>
+                        </div>
+
                         <!-- Tabla de ejercicios -->
                         <div th:if="${!rutinaVigente.ejercicios.empty}" class="table-responsive mb-4">
                             <table class="table table-hover align-middle mb-0">
@@ -148,7 +154,7 @@
                     <h6 class="fw-bold mb-3">
                         <i class="fa-solid fa-clipboard-list text-primary me-1"></i> [[#{rutina.crear}]]
                     </h6>
-                    <form method="post" th:action="@{/rutina/crear}">
+                    <form method="post" th:action="@{/rutina/crear}" enctype="multipart/form-data">
                         <input type="hidden" name="cedulaCliente" th:value="${cedulaCliente}"/>
 
                         <div class="mb-3">
@@ -173,6 +179,18 @@
                             </label>
                             <textarea id="inputObservaciones" name="observaciones" class="form-control"
                                       rows="3" maxlength="500"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="rutinaImagenFile" class="form-label small fw-semibold">
+                                <i class="fa-regular fa-image text-primary me-1"></i> [[#{rutina.imagen}]] <span class="text-muted">[[#{general.opcional}]]</span>
+                            </label>
+                            <div class="mb-2 d-none" data-preview-box="rutinaImagenPreview">
+                                <img id="rutinaImagenPreview" alt="Vista previa" class="rounded-3 border w-100 object-fit-cover" style="max-height: 150px;"/>
+                            </div>
+                            <input type="file" id="rutinaImagenFile" name="imagenFile" class="form-control form-control-sm"
+                                   accept="image/*" data-preview="rutinaImagenPreview"/>
+                            <small class="text-muted small">[[#{imagen.ayuda}]]</small>
                         </div>
 
                         <div class="d-grid">
@@ -266,6 +284,12 @@
                 <p class="mb-0" th:text="${rutina.observaciones}">Descansar 60 segundos entre series.</p>
             </div>
 
+            <!-- Imagen de la rutina -->
+            <div th:if="${rutina.rutaImagen != null and !rutina.rutaImagen.isBlank()}" class="mb-4">
+                <img th:src="${rutina.rutaImagen}" th:alt="${rutina.nombre}"
+                     class="rounded-3 border object-fit-cover w-100" style="max-height: 260px;"/>
+            </div>
+
             <!-- Ejercicios como tarjetas -->
             <h6 class="fw-bold mb-3">[[#{rutina.ejercicios}]]</h6>
             <p th:if="${rutina.ejercicios.empty}" class="text-muted">[[#{rutina.sin.ejercicios}]]</p>
@@ -274,6 +298,9 @@
                 <div class="col-md-6" th:each="d, info : ${rutina.ejercicios}">
                     <div class="border rounded-3 p-3 h-100">
                         <div class="d-flex align-items-center gap-2 mb-2">
+                            <img th:if="${d.ejercicio.rutaImagen != null and !d.ejercicio.rutaImagen.isBlank()}"
+                                 th:src="${d.ejercicio.rutaImagen}" th:alt="${d.ejercicio.nombre}"
+                                 width="40" height="40" class="rounded-3 border object-fit-cover flex-shrink-0"/>
                             <span class="badge bg-dark rounded-circle" th:text="${info.count}">1</span>
                             <span class="fw-bold" th:text="${d.ejercicio.nombre}">Press banca</span>
                         </div>

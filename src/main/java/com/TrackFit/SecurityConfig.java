@@ -15,6 +15,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.csrf.XorCsrfTokenRequestAttributeHandler;
 
 import com.TrackFit.domain.Ruta;
 import com.TrackFit.service.RutaService;
@@ -60,7 +61,13 @@ public class SecurityConfig {
             request.anyRequest().authenticated();
         });
 
-        http.formLogin(form -> form // Configuración de formulario de login
+        XorCsrfTokenRequestAttributeHandler csrfHandler = new XorCsrfTokenRequestAttributeHandler();
+        // Fuerza la carga del token CSRF antes de renderizar la vista (evita crear sesión después de vaciar el buffer)
+        csrfHandler.setCsrfRequestAttributeName(null);
+
+        http.csrf(csrf -> csrf
+                .csrfTokenRequestHandler(csrfHandler)
+        ).formLogin(form -> form // Configuración de formulario de login
                 .loginPage("/login")
                 .loginProcessingUrl("/login")
                 .defaultSuccessUrl("/", true)

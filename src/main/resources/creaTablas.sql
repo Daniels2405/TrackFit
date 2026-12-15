@@ -342,6 +342,7 @@ INSERT INTO ruta (ruta, id_rol) VALUES
 ('/usuario/**', 1),
 ('/plan/**', 1),
 ('/plan-beneficio/**', 1),
+('/promocion/**', 1),
 ('/actividad/**', 1),
 ('/horario/**', 1),
 ('/reporte/**', 1),
@@ -570,3 +571,9 @@ INSERT INTO progreso (cedula_cliente, cedula_entrenador, fecha, peso, porcentaje
 ('200000001', '100000004', DATE_SUB(CURDATE(), INTERVAL 60 DAY), 84.00, 21.50, 'Medición inicial'),
 ('200000001', '100000004', DATE_SUB(CURDATE(), INTERVAL 30 DAY), 81.00, 19.50, 'Buen avance en el primer mes'),
 ('200000001', '100000004', DATE_SUB(CURDATE(), INTERVAL 3 DAY),  78.00, 18.00, 'Mantiene la constancia');
+
+-- ========== DATOS DEL MÓDULO DE MARKETING Y DISEÑO WEB ==========
+INSERT INTO promocion (titulo, descripcion, ruta_imagen, enlace_destino, fecha_inicio, fecha_fin, activo) VALUES
+('Plan Premium Sin Matrícula', 'Aprovecha acceso ampliado a Spinning, Pilates y rutinas personalizadas durante este mes.', '/img/instalaciones/zona1.jpeg', '/registro/nuevo', DATE_SUB(CURDATE(), INTERVAL 5 DAY), DATE_ADD(CURDATE(), INTERVAL 30 DAY), true),
+('Nuevo Estudio Funcional y Boxeo', 'Reserva tus sesiones grupales dirigidas con cupos en tiempo real desde tu cuenta TrackFit.', '/img/instalaciones/zona2.jpeg', '/reserva/disponibles', DATE_SUB(CURDATE(), INTERVAL 2 DAY), DATE_ADD(CURDATE(), INTERVAL 45 DAY), true),
+('Conoce Nuestras Instalaciones', 'Visita la recepción de TrackFit y descubre el plan ideal para tus objetivos de entrenamiento.', '/img/instalaciones/Entrada.jpeg', '#instalaciones', NULL, NULL, true);

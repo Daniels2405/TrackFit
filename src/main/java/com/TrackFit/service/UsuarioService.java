@@ -1,14 +1,15 @@
 package com.TrackFit.service;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.TrackFit.domain.Rol;
 import com.TrackFit.domain.Usuario;
@@ -30,6 +31,7 @@ public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final RolRepository rolRepository;
+    private final FirebaseStorageService firebaseStorageService;
     private final PasswordEncoder passwordEncoder;
 
     @Transactional(readOnly = true)
@@ -94,11 +96,21 @@ public class UsuarioService {
 
     @Transactional
     public Usuario save(Usuario usuario) {
-        return save(usuario, true);
+        return save(usuario, null, true);
+    }
+
+    @Transactional
+    public Usuario save(Usuario usuario, MultipartFile imagenFile) {
+        return save(usuario, imagenFile, true);
     }
 
     @Transactional
     public Usuario save(Usuario usuario, boolean encriptaClave) {
+        return save(usuario, null, encriptaClave);
+    }
+
+    @Transactional
+    public Usuario save(Usuario usuario, MultipartFile imagenFile, boolean encriptaClave) {
         Optional<Usuario> existenteOpt = usuarioRepository.findById(usuario.getCedula());
         boolean asignarRol = false;
 
@@ -132,6 +144,18 @@ public class UsuarioService {
         }
 
         usuario = usuarioRepository.save(usuario);
+
+        if (imagenFile != null && !imagenFile.isEmpty()) {
+            try {
+                String rutaImagen = firebaseStorageService.uploadImage(
+                        imagenFile, "usuario", usuario.getCedula());
+                usuario.setRutaImagenPerfil(rutaImagen);
+                usuario = usuarioRepository.save(usuario);
+            } catch (IOException e) {
+                log.error("No fue posible almacenar la imagen del usuario {}", usuario.getCedula(), e);
+                throw new IllegalStateException("imagen.error.subida", e);
+            }
+        }
 
         if (asignarRol) {
             // Cuando se activa un auto-registro nuevo se asigna el rol CLIENTE por defecto
@@ -184,20 +208,6 @@ public class UsuarioService {
             usuario.getRoles().removeIf(rol -> rol.getIdRol().equals(idRol));
         }
         return usuarioRepository.save(usuario);
-    }
-
-    @Transactional
-    public void delete(String cedula) {
-        if (!usuarioRepository.existsById(cedula)) {
-            throw new IllegalArgumentException("El usuario con cédula " + cedula + " no existe.");
-        }
-        try {
-            usuarioRepository.deleteById(cedula);
-            usuarioRepository.flush();
-        } catch (DataIntegrityViolationException e) {
-            log.warn("No fue posible eliminar el usuario con cédula {} por registros asociados", cedula, e);
-            throw e;
-        }
     }
 
     @Transactional

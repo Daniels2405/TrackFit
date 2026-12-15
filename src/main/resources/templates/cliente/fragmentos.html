@@ -46,7 +46,7 @@
          th:data-titulo-editar="#{cliente.editar}">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content rounded-4 shadow">
-                <form id="clienteForm" method="post" th:action="@{/cliente/guardar}">
+                <form id="clienteForm" method="post" th:action="@{/cliente/guardar}" enctype="multipart/form-data">
                     <input type="hidden" id="clienteModoEdicion" name="modoEdicion" value="false"/>
 
                     <div class="modal-header bg-dark text-white rounded-top-4">
@@ -102,6 +102,22 @@
                             </div>
                         </div>
 
+                        <!-- Fila 4: Foto de perfil (Firebase Storage) -->
+                        <div class="mb-3">
+                            <label for="clienteImagenFile" class="form-label fw-semibold">
+                                <i class="fa-regular fa-image text-primary me-1"></i> [[#{imagen.perfil}]] <span class="text-muted fw-normal">[[#{general.opcional}]]</span>
+                            </label>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="d-none" data-preview-box="clienteImagenPreview">
+                                    <img id="clienteImagenPreview" alt="Vista previa" width="64" height="64" class="rounded-circle border object-fit-cover"/>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <input type="file" id="clienteImagenFile" name="imagenFile" class="form-control" accept="image/*" data-preview="clienteImagenPreview"/>
+                                    <small class="text-muted small">[[#{imagen.ayuda}]]</small>
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- Estado activo -->
                         <div class="form-check form-switch mt-3">
                             <input type="checkbox" id="clienteActivo" name="activo" class="form-check-input" checked/>
@@ -152,7 +168,17 @@
                             <tbody>
                                 <tr th:each="c : ${clientes}">
                                     <td class="fw-bold" th:text="${c.cedula}">200000001</td>
-                                    <td th:text="${c.nombreCompleto}">Carlos Rodríguez Mora</td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <img th:if="${c.rutaImagenPerfil != null and !c.rutaImagenPerfil.isBlank()}"
+                                                 th:src="${c.rutaImagenPerfil}"
+                                                 alt="Perfil" width="32" height="32"
+                                                 class="rounded-circle border object-fit-cover flex-shrink-0"/>
+                                            <i th:unless="${c.rutaImagenPerfil != null and !c.rutaImagenPerfil.isBlank()}"
+                                               class="fa-solid fa-circle-user text-secondary fs-4 flex-shrink-0"></i>
+                                            <span th:text="${c.nombreCompleto}">Carlos Rodríguez Mora</span>
+                                        </div>
+                                    </td>
                                     <td>
                                         <span class="badge bg-light text-dark border">
                                             <i class="fa-regular fa-user text-muted me-1"></i>[[${c.username}]]
@@ -191,21 +217,9 @@
                                                 th:data-correo="${c.correo}"
                                                 th:data-telefono="${c.telefono}"
                                                 th:data-activo="${c.activo}"
+                                                th:data-imagen="${c.rutaImagenPerfil}"
                                                 th:title="#{accion.editar}">
                                             <i class="fa-solid fa-pen-to-square"></i>
-                                        </button>
-
-                                        <!-- Eliminar Cliente -->
-                                        <button type="button"
-                                                class="btn btn-sm btn-outline-danger"
-                                                data-bs-toggle="modal"
-                                                data-bs-target="#confirmModal"
-                                                th:data-bs-id="${c.cedula}"
-                                                th:data-bs-descripcion="${c.nombreCompleto + ' (' + c.cedula + ')'}"
-                                                th:data-bs-action="@{/cliente/eliminar}"
-                                                    data-bs-param="cedula"
-                                                th:title="#{accion.eliminar}">
-                                            <i class="fa-solid fa-trash"></i>
                                         </button>
                                     </td>
                                 </tr>

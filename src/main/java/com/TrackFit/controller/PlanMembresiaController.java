@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.TrackFit.domain.PlanMembresia;
@@ -47,6 +48,7 @@ public class PlanMembresiaController {
     public String guardar(@Valid PlanMembresia planMembresia,
                           BindingResult bindingResult,
                           @RequestParam(value = "beneficiosTexto", required = false) String beneficiosTexto,
+                          @RequestParam(value = "imagenFile", required = false) MultipartFile imagenFile,
                           RedirectAttributes redirectAttributes) {
         String tipo = "error";
         String mensaje = "form.datos.invalidos";
@@ -62,9 +64,12 @@ public class PlanMembresiaController {
         } else {
             try {
                 boolean esNuevo = planMembresia.getIdPlan() == null;
-                planMembresiaService.saveConBeneficios(planMembresia, beneficiosTexto);
+                planMembresiaService.saveConBeneficios(planMembresia, beneficiosTexto, imagenFile);
                 tipo = "todoOk";
                 mensaje = esNuevo ? "accion.guardado.ok" : "accion.actualizado.ok";
+            } catch (IllegalArgumentException | IllegalStateException e) {
+                tipo = "error";
+                mensaje = e.getMessage() != null ? e.getMessage() : "error.general";
             } catch (Exception e) {
                 tipo = "error";
                 mensaje = "error.general";

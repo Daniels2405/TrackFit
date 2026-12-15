@@ -31,3 +31,8 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Credenciales locales ###
+src/main/resources/application-secrets.properties
+application-secrets.properties
+application-local.properties

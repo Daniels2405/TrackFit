@@ -16,11 +16,19 @@
                 </div>
                 <div class="row justify-content-center">
                     <div class="col-md-7 col-lg-6">
-                        <div class="card shadow-lg border-0 rounded-4">
-                            <div class="card-header bg-dark text-white py-3 rounded-top-4 border-bottom border-warning border-3">
-                                <h4 class="fw-bold mb-0">
-                                    <i class="fa-solid fa-user-plus text-warning me-2"></i> [[#{registro.nuevo}]]
-                                </h4>
+                        <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+                            <div class="card-header tf-auth-banner text-white py-4 border-bottom border-warning border-3 position-relative">
+                                <img th:src="@{/img/instalaciones/zona2.jpeg}" alt="Estudio TrackFit" class="tf-auth-bg"/>
+                                <div class="tf-auth-overlay"></div>
+                                <div class="position-relative d-flex align-items-center justify-content-between gap-3">
+                                    <div>
+                                        <h4 class="fw-bold mb-1">
+                                            <i class="fa-solid fa-user-plus text-warning me-2"></i> [[#{registro.nuevo}]]
+                                        </h4>
+                                        <small class="text-white-50">[[#{aplicacion.eslogan}]]</small>
+                                    </div>
+                                    <img th:src="@{/img/logo/Logo.jpeg}" alt="TrackFit" class="tf-banner-logo rounded-2 d-none d-sm-block"/>
+                                </div>
                             </div>
                             <form method="POST" th:action="@{/registro/crearUsuario}" th:object="${usuario}">
                                 <div class="card-body p-4">
@@ -147,11 +155,16 @@
                 </div>
                 <div class="row justify-content-center">
                     <div class="col-md-6 col-lg-5">
-                        <div class="card shadow-lg border-0 rounded-4">
-                            <div class="card-header bg-dark text-white py-3 rounded-top-4 border-bottom border-warning border-3">
-                                <h4 class="fw-bold mb-0">
-                                    <i class="fa-solid fa-key text-warning me-2"></i> [[#{registro.recordar}]]
-                                </h4>
+                        <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+                            <div class="card-header tf-auth-banner text-white py-3 border-bottom border-warning border-3 position-relative">
+                                <img th:src="@{/img/instalaciones/zona1.jpeg}" alt="TrackFit" class="tf-auth-bg"/>
+                                <div class="tf-auth-overlay"></div>
+                                <div class="position-relative d-flex align-items-center justify-content-between gap-3">
+                                    <h4 class="fw-bold mb-0">
+                                        <i class="fa-solid fa-key text-warning me-2"></i> [[#{registro.recordar}]]
+                                    </h4>
+                                    <img th:src="@{/img/logo/Logo.jpeg}" alt="TrackFit" class="tf-banner-logo rounded-2 d-none d-sm-block"/>
+                                </div>
                             </div>
                             <form method="POST" th:action="@{/registro/recordarUsuario}" th:object="${usuario}">
                                 <div class="card-body p-4">

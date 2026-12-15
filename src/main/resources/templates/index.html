@@ -6,20 +6,140 @@
     <body>
         <header th:replace="~{general/fragmentos :: header}"></header>
 
-        <!-- Banner Principal de Bienvenida -->
-        <section class="main-header py-5 mb-5 shadow-sm text-center">
-            <div class="container py-3">
-                <div class="d-inline-flex align-items-center justify-content-center p-3 rounded-circle bg-white bg-opacity-10 mb-3 text-warning">
-                    <i class="fa-solid fa-dumbbell display-4"></i>
+        <!-- Hero Principal Rediseñado con Fondo de Instalaciones y Logo -->
+        <section class="tf-hero mb-5 shadow-sm">
+            <img th:src="@{/img/instalaciones/Entrada.jpeg}" alt="Instalaciones TrackFit" class="tf-hero-bg"/>
+            <div class="tf-hero-overlay"></div>
+            <div class="container position-relative py-5">
+                <div class="row align-items-center g-4 py-3">
+                    <div class="col-lg-8 text-center text-lg-start text-white">
+                        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-warning bg-opacity-25 text-warning border border-warning border-opacity-50 small fw-semibold mb-3">
+                            <i class="fa-solid fa-bolt"></i> [[#{index.hero.etiqueta}]]
+                        </div>
+                        <h1 class="display-5 fw-bold mb-3">
+                            [[#{aplicacion.eslogan}]]
+                        </h1>
+                        <p class="lead text-white-50 max-w-600 mx-auto mx-lg-0 mb-4">
+                            [[#{index.subtitulo}]]
+                        </p>
+                        <div class="d-flex flex-wrap gap-2 justify-content-center justify-content-lg-start">
+                            <a th:href="@{/login}" class="btn btn-warning text-dark fw-semibold px-4 py-2 shadow-sm" sec:authorize="!isAuthenticated()">
+                                <i class="fa-solid fa-arrow-right-to-bracket me-1"></i> [[#{login.titulo}]]
+                            </a>
+                            <a th:href="@{/registro/nuevo}" class="btn btn-outline-light px-4 py-2" sec:authorize="!isAuthenticated()">
+                                <i class="fa-solid fa-user-plus me-1"></i> [[#{accion.registrar}]]
+                            </a>
+                            <a href="#instalaciones" class="btn btn-outline-light px-4 py-2">
+                                <i class="fa-solid fa-camera me-1"></i> [[#{index.instalaciones.ver}]]
+                            </a>
+                            <a href="#planes" class="btn btn-outline-warning text-warning px-4 py-2">
+                                <i class="fa-solid fa-layer-group me-1"></i> [[#{index.planes.ver}]]
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 text-center">
+                        <div class="tf-hero-logo-card p-4 rounded-4 d-inline-block shadow-lg">
+                            <img th:src="@{/img/logo/Logo.jpeg}" alt="TrackFit Logo" class="tf-hero-logo img-fluid rounded-3"/>
+                        </div>
+                    </div>
                 </div>
-                <h1 class="display-5 fw-bold mb-2">Track<span class="text-warning">Fit</span></h1>
-                <p class="lead text-white-50 max-w-600 mx-auto mb-0">[[#{aplicacion.eslogan}]] · [[#{index.subtitulo}]]</p>
             </div>
         </section>
 
         <div class="container mb-5">
+
+            <!-- Sección Dinámica de Promociones (Tabla promocion + Firebase Storage) -->
+            <section th:if="${promocionesVigentes != null and !promocionesVigentes.empty}" class="mb-5">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <span class="badge bg-warning text-dark rounded-pill px-3 py-1 mb-1">
+                            <i class="fa-solid fa-bullhorn me-1"></i> [[#{index.promociones.badge}]]
+                        </span>
+                        <h4 class="fw-bold mb-0">[[#{index.promociones.titulo}]]</h4>
+                    </div>
+                    <a th:href="@{/promocion/listado}" class="btn btn-sm btn-outline-primary" sec:authorize="hasRole('ROLE_ADMINISTRADOR')">
+                        <i class="fa-solid fa-sliders me-1"></i> [[#{index.promociones.gestionar}]]
+                    </a>
+                </div>
+
+                <div id="carruselPromociones" class="carousel slide tf-promo-carousel shadow rounded-4 overflow-hidden" data-bs-ride="carousel">
+                    <div th:if="${promocionesVigentes.size() > 1}" class="carousel-indicators">
+                        <button th:each="pr, stat : ${promocionesVigentes}"
+                                type="button"
+                                data-bs-target="#carruselPromociones"
+                                th:data-bs-slide-to="${stat.index}"
+                                th:classappend="${stat.first} ? 'active' : ''"
+                                th:aria-current="${stat.first} ? 'true' : null"
+                                th:aria-label="${pr.titulo}"></button>
+                    </div>
+
+                    <div class="carousel-inner">
+                        <div th:each="pr, stat : ${promocionesVigentes}"
+                             class="carousel-item"
+                             th:classappend="${stat.first} ? 'active' : ''">
+                            <div class="tf-promo-slide position-relative">
+                                <img th:src="${pr.rutaImagen}" th:alt="${pr.titulo}" class="d-block w-100 tf-promo-img"/>
+                                <div class="tf-promo-overlay"></div>
+                                <div class="tf-promo-content p-4 p-md-5 text-white">
+                                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                        <span class="badge bg-warning text-dark fw-bold px-3 py-1 rounded-pill">
+                                            <i class="fa-solid fa-fire me-1"></i> [[#{promocion.destacada}]]
+                                        </span>
+                                        <span th:if="${pr.fechaFin != null}" class="badge bg-dark bg-opacity-75 border border-light border-opacity-25 rounded-pill px-3 py-1">
+                                            <i class="fa-regular fa-clock me-1 text-warning"></i>
+                                            [[#{promocion.hasta(${#temporals.format(pr.fechaFin, 'dd/MM/yyyy')})}]]
+                                        </span>
+                                    </div>
+                                    <h2 class="fw-bold mb-2" th:text="${pr.titulo}">Promoción TrackFit</h2>
+                                    <p th:if="${pr.descripcion != null and !pr.descripcion.isBlank()}"
+                                       class="text-white-50 mb-3 max-w-600" th:text="${pr.descripcion}">Descripción</p>
+                                    <a th:if="${pr.enlaceDestino != null and !pr.enlaceDestino.isBlank()}"
+                                       th:href="${pr.enlaceDestino}"
+                                       class="btn btn-warning text-dark fw-semibold px-4">
+                                        [[#{promocion.ver.mas}]] <i class="fa-solid fa-arrow-right ms-1"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button th:if="${promocionesVigentes.size() > 1}" class="carousel-control-prev" type="button" data-bs-target="#carruselPromociones" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Previous</span>
+                    </button>
+                    <button th:if="${promocionesVigentes.size() > 1}" class="carousel-control-next" type="button" data-bs-target="#carruselPromociones" data-bs-slide="next">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Next</span>
+                    </button>
+                </div>
+            </section>
+
+            <section th:if="${promocionesVigentes == null or promocionesVigentes.empty}"
+                     sec:authorize="hasRole('ROLE_ADMINISTRADOR')"
+                     class="mb-5">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <span class="badge bg-warning text-dark rounded-pill px-3 py-1 mb-1">
+                            <i class="fa-solid fa-bullhorn me-1"></i> [[#{index.promociones.badge}]]
+                        </span>
+                        <h4 class="fw-bold mb-0">[[#{index.promociones.titulo}]]</h4>
+                    </div>
+                    <a th:href="@{/promocion/listado}" class="btn btn-sm btn-outline-primary">
+                        <i class="fa-solid fa-sliders me-1"></i> [[#{index.promociones.gestionar}]]
+                    </a>
+                </div>
+                <div class="card p-4 border-dashed text-center text-muted">
+                    <p class="mb-2">[[#{promocion.sin.vigentes}]]</p>
+                    <div>
+                        <a th:href="@{/promocion/listado}" class="btn btn-sm btn-primary">
+                            <i class="fa-solid fa-plus me-1"></i> [[#{promocion.agregar}]]
+                        </a>
+                    </div>
+                </div>
+            </section>
+
             <!-- Tarjeta de bienvenida e inicio de sesión para visitantes no autenticados -->
-            <div class="card p-4 mb-5 border-0 shadow-sm bg-light" sec:authorize="!isAuthenticated()">
+            <div class="card p-4 mb-5 border-0 shadow-sm bg-white" sec:authorize="!isAuthenticated()">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
                     <div>
                         <h4 class="fw-bold mb-1">[[#{login.bienvenido}]]</h4>
@@ -128,6 +248,9 @@
                             <a th:href="@{/plan/listado}" class="btn btn-primary">
                                 <i class="fa-solid fa-layer-group me-1"></i> [[#{index.admin.planes}]]
                             </a>
+                            <a th:href="@{/promocion/listado}" class="btn btn-outline-primary">
+                                <i class="fa-solid fa-bullhorn me-1"></i> [[#{menu.promociones}]]
+                            </a>
                             <a th:href="@{/usuario/listado}" class="btn btn-outline-secondary">
                                 <i class="fa-solid fa-user-shield me-1"></i> [[#{index.admin.usuarios}]]
                             </a>
@@ -183,8 +306,74 @@
                 </div>
             </div>
 
+            <!-- Zona Decorativa: Nuestras Instalaciones -->
+            <section id="instalaciones" class="mb-5">
+                <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+                    <div>
+                        <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-1 mb-1 fw-semibold">
+                            <i class="fa-solid fa-building me-1"></i> [[#{index.instalaciones.badge}]]
+                        </span>
+                        <h4 class="fw-bold mb-1">[[#{index.instalaciones.titulo}]]</h4>
+                        <p class="text-muted small mb-0">[[#{index.instalaciones.subtitulo}]]</p>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <!-- Entrada y Recepción -->
+                    <div class="col-lg-4 col-md-6">
+                        <a href="#" class="text-decoration-none d-block tf-facility-card rounded-4 overflow-hidden shadow-sm"
+                           data-bs-toggle="modal"
+                           data-bs-target="#instalacionModal"
+                           th:data-img="@{/img/instalaciones/Entrada.jpeg}"
+                           th:data-titulo="#{index.instalacion.entrada.titulo}"
+                           th:data-descripcion="#{index.instalacion.entrada.desc}">
+                            <img th:src="@{/img/instalaciones/Entrada.jpeg}" th:alt="#{index.instalacion.entrada.titulo}" class="tf-facility-img"/>
+                            <div class="tf-facility-overlay">
+                                <span class="badge bg-warning text-dark rounded-pill mb-2">[[#{index.instalacion.entrada.tag}]]</span>
+                                <h5 class="fw-bold text-white mb-1">[[#{index.instalacion.entrada.titulo}]]</h5>
+                                <p class="small text-white-50 mb-0">[[#{index.instalacion.entrada.desc}]]</p>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- Zona 1: Fuerza y Cardio -->
+                    <div class="col-lg-4 col-md-6">
+                        <a href="#" class="text-decoration-none d-block tf-facility-card rounded-4 overflow-hidden shadow-sm"
+                           data-bs-toggle="modal"
+                           data-bs-target="#instalacionModal"
+                           th:data-img="@{/img/instalaciones/zona1.jpeg}"
+                           th:data-titulo="#{index.instalacion.zona1.titulo}"
+                           th:data-descripcion="#{index.instalacion.zona1.desc}">
+                            <img th:src="@{/img/instalaciones/zona1.jpeg}" th:alt="#{index.instalacion.zona1.titulo}" class="tf-facility-img"/>
+                            <div class="tf-facility-overlay">
+                                <span class="badge bg-warning text-dark rounded-pill mb-2">[[#{index.instalacion.zona1.tag}]]</span>
+                                <h5 class="fw-bold text-white mb-1">[[#{index.instalacion.zona1.titulo}]]</h5>
+                                <p class="small text-white-50 mb-0">[[#{index.instalacion.zona1.desc}]]</p>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- Zona 2: Estudio Funcional y Clases -->
+                    <div class="col-lg-4 col-md-12">
+                        <a href="#" class="text-decoration-none d-block tf-facility-card rounded-4 overflow-hidden shadow-sm"
+                           data-bs-toggle="modal"
+                           data-bs-target="#instalacionModal"
+                           th:data-img="@{/img/instalaciones/zona2.jpeg}"
+                           th:data-titulo="#{index.instalacion.zona2.titulo}"
+                           th:data-descripcion="#{index.instalacion.zona2.desc}">
+                            <img th:src="@{/img/instalaciones/zona2.jpeg}" th:alt="#{index.instalacion.zona2.titulo}" class="tf-facility-img"/>
+                            <div class="tf-facility-overlay">
+                                <span class="badge bg-warning text-dark rounded-pill mb-2">[[#{index.instalacion.zona2.tag}]]</span>
+                                <h5 class="fw-bold text-white mb-1">[[#{index.instalacion.zona2.titulo}]]</h5>
+                                <p class="small text-white-50 mb-0">[[#{index.instalacion.zona2.desc}]]</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </section>
+
             <!-- Vista Previa de Planes Disponibles -->
-            <div class="mb-4">
+            <div id="planes" class="mb-4">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <div>
                         <h4 class="fw-bold mb-1">[[#{index.planes.titulo}]]</h4>
@@ -203,6 +392,11 @@
                             <span th:if="${#strings.containsIgnoreCase(p.nombre, 'premium')}" class="badge-destacado">
                                 <i class="fa-solid fa-star me-1"></i> [[#{plan.recomendado}]]
                             </span>
+
+                            <div th:if="${p.rutaImagen != null and !p.rutaImagen.isBlank()}" class="mb-3">
+                                <img th:src="${p.rutaImagen}" th:alt="${p.nombre}"
+                                     class="w-100 rounded-3 object-fit-cover border" style="height: 150px;"/>
+                            </div>
 
                             <h4 class="fw-bold text-dark mb-1" th:text="${p.nombre}">Standard</h4>
                             <div class="my-2">
@@ -223,6 +417,24 @@
                                     <i class="fa-solid fa-id-card me-1"></i> [[#{index.planes.asignar}]]
                                 </a>
                             </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Lightbox para ampliar fotos de instalaciones -->
+        <div class="modal fade" id="instalacionModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content bg-dark text-white rounded-4 overflow-hidden border-0 shadow-lg">
+                    <div class="modal-header border-secondary border-opacity-25">
+                        <h5 class="modal-title fw-bold" id="instalacionModalTitulo">Instalación</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" th:aria-label="#{accion.cerrar}"></button>
+                    </div>
+                    <div class="modal-body p-0">
+                        <img id="instalacionModalImg" src="" alt="" class="w-100 object-fit-cover" style="max-height: 480px;"/>
+                        <div class="p-3 px-4 bg-dark">
+                            <p id="instalacionModalDesc" class="text-white-50 mb-0 small"></p>
                         </div>
                     </div>
                 </div>

@@ -1,12 +1,14 @@
 package com.TrackFit.service;
 
 import com.TrackFit.domain.PlanBeneficio;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.TrackFit.domain.PlanMembresia;
 import com.TrackFit.repository.PlanMembresiaRepository;
@@ -26,6 +28,7 @@ public class PlanMembresiaService {
 
     private final PlanMembresiaRepository planMembresiaRepository;
     private final PlanBeneficioService planBeneficioService;
+    private final FirebaseStorageService firebaseStorageService;
 
     @Transactional(readOnly = true)
     public List<PlanMembresia> getPlanes(boolean activo) {
@@ -59,11 +62,16 @@ public class PlanMembresiaService {
         return planMembresiaRepository.save(planMembresia);
     }
 
-    /**
-     * Guarda el plan y sincroniza su lista de beneficios proporcionada como texto multilínea.
-     */
     @Transactional
     public PlanMembresia saveConBeneficios(PlanMembresia planFormulario, String textoBeneficios) {
+        return saveConBeneficios(planFormulario, textoBeneficios, null);
+    }
+
+    /**
+     * Guarda el plan, sincroniza su lista de beneficios y sube su imagen si se adjuntó.
+     */
+    @Transactional
+    public PlanMembresia saveConBeneficios(PlanMembresia planFormulario, String textoBeneficios, MultipartFile imagenFile) {
         
         // 1. Obtener el plan de la base de datos o crear uno nuevo
         PlanMembresia planPersistido = planFormulario.getIdPlan() != null 
@@ -75,7 +83,9 @@ public class PlanMembresiaService {
         planPersistido.setPrecio(planFormulario.getPrecio());
         planPersistido.setDuracionDias(planFormulario.getDuracionDias());
         planPersistido.setAnticipacionReservaDias(planFormulario.getAnticipacionReservaDias());
-        planPersistido.setRutaImagen(planFormulario.getRutaImagen());
+        if (planFormulario.getRutaImagen() != null && !planFormulario.getRutaImagen().isBlank()) {
+            planPersistido.setRutaImagen(planFormulario.getRutaImagen());
+        }
         planPersistido.setActivo(planFormulario.isActivo());
 
         // 3. Sincronizar beneficios inteligentemente en vez de borrar/crear
@@ -106,8 +116,22 @@ public class PlanMembresiaService {
             }
         }
 
-        // 4. Guardar
-        return planMembresiaRepository.save(planPersistido);
+        // 4. Guardar y subir imagen si se proporcionó
+        PlanMembresia guardado = planMembresiaRepository.save(planPersistido);
+
+        if (imagenFile != null && !imagenFile.isEmpty()) {
+            try {
+                String rutaImagen = firebaseStorageService.uploadImage(
+                        imagenFile, "plan", guardado.getIdPlan());
+                guardado.setRutaImagen(rutaImagen);
+                guardado = planMembresiaRepository.save(guardado);
+            } catch (IOException e) {
+                log.error("No fue posible almacenar la imagen del plan {}", guardado.getIdPlan(), e);
+                throw new IllegalStateException("imagen.error.subida", e);
+            }
+        }
+
+        return guardado;
     }
 
     @Transactional
