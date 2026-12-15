@@ -315,7 +315,6 @@ Relaciones principales:
 - Una **actividad** tiene varios **horarios**, cada uno con fecha, hora de inicio y fin, cupo máximo y entrenador. Una **reserva** une a un cliente con un horario.
 - Una **rutina** pertenece a un cliente y a un entrenador y contiene varios **ejercicios** (`rutina_ejercicio`) con series, repeticiones, peso y observaciones.
 - El **progreso** registra, por cliente y fecha, el peso, el porcentaje de grasa y observaciones del entrenador.
-
 - Una **promoción** almacena título, descripción, imagen en Firebase Storage (`ruta_imagen`), enlace opcional, estado `activo` y rango de vigencia (`fecha_inicio`, `fecha_fin`) para el carrusel del inicio.
 
 Las entidades JPA (`domain/`) cubren `Usuario`, `Rol`, `Ruta`, `Constante`, `PlanMembresia`, `PlanBeneficio`, `Membresia`, `Pago`, `Actividad`, `Horario`, `Reserva`, `Ejercicio`, `Rutina`, `RutinaEjercicio`, `Progreso` y `Promocion`.
