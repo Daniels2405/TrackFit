@@ -41,6 +41,18 @@ Universidad Fidélitas · III Cuatrimestre 2026
 
 El sistema distingue **tres niveles de membresía: Standard, Premium y VIP**. Los beneficios, las actividades disponibles y la anticipación permitida para reservar dependen del plan contratado por cada cliente.
 
+### Descripción de módulos
+
+| Módulo | Responsabilidad principal | Rutas clave |
+| --- | --- | --- |
+| **Seguridad y Configuración** | Inicio/cierre de sesión, auto-registro con activación por correo, recuperación de contraseña, gestión de usuarios, roles dinámicos (`ruta`) y parámetros (`constante`). | `/login`, `/registro/**`, `/usuario/listado`, `/usuario_rol/mantenimiento`, `/constante/listado` |
+| **Clientes** | Expediente de socios del gimnasio, búsqueda, estado activo/inactivo y foto de perfil en Firebase Storage. | `/cliente/listado` |
+| **Membresías y Pagos** | Catálogo de planes y beneficios, asignación de membresías con cálculo automático de vencimiento, consulta de estado para el cliente y registro/historial de pagos. | `/plan/listado`, `/membresia/listado`, `/membresia/consulta`, `/pago/listado` |
+| **Actividades, Horarios y Reservas** | Catálogo de clases grupales con imagen en Firebase, programación de sesiones y cupos máximos, reservas según plan/anticipación, cancelaciones y lista de inscritos. | `/actividad/listado`, `/horario/listado`, `/reserva/disponibles`, `/reserva/inscritos` |
+| **Entrenamiento y Progreso** | Asignación de rutinas personalizadas con ejercicios, series, repeticiones y peso; registro y consulta del historial físico (peso y % de grasa). | `/rutina/listado`, `/rutina/mi-rutina`, `/progreso/listado`, `/progreso/nuevo` |
+| **Reportes** | Reportes administrativos de membresías vigentes, ingresos por método/plan y ocupación por actividad en un rango de fechas, listos para imprimir. | `/reporte/listado` |
+| **Marketing y Diseño Web** | Administración de promociones vigentes con carga de banners en Firebase Storage, carrusel dinámico y galería de instalaciones en la página de inicio. | `/`, `/promocion/listado` |
+
 ## 2. Problema que resuelve
 
 En gimnasios pequeños y medianos es común administrar los servicios con cuadernos, hojas de cálculo y mensajería, lo que genera:
@@ -161,7 +173,16 @@ El equipo trabaja en **un único repositorio colaborativo**, con todos los integ
 - MySQL 8.0.16 o superior (necesario para que se apliquen las restricciones `CHECK`)
 - Acceso a una instancia MySQL (local o en la nube)
 
-### 1. Crear la base de datos
+### 1. Clonar e instalar dependencias
+
+```bash
+git clone <url-del-repositorio>
+cd TrackFit
+```
+
+Las dependencias de Java y WebJars se descargan automáticamente con Maven al compilar o ejecutar el proyecto.
+
+### 2. Crear la base de datos
 
 Ejecute el script `src/main/resources/creaTablas.sql` con un usuario administrador de MySQL. El script:
 
@@ -173,7 +194,7 @@ Ejecute el script `src/main/resources/creaTablas.sql` con un usuario administrad
 mysql -u root -p < src/main/resources/creaTablas.sql
 ```
 
-### 2. Configurar la conexión, correo y almacenamiento
+### 3. Configurar la conexión, correo y almacenamiento
 
 Edite `src/main/resources/application.properties` con los datos de su entorno:
 
@@ -183,12 +204,6 @@ spring.datasource.url=jdbc:mysql://localhost:3306/trackfit
 spring.datasource.username=trackfit_app
 spring.datasource.password=<contraseña definida en creaTablas.sql>
 
-# Correo SMTP (necesario para activación de auto-registro y recuperación de contraseña)
-spring.mail.host=smtp.gmail.com
-spring.mail.port=587
-spring.mail.username=<correo@gmail.com>
-spring.mail.password=<contraseña de aplicación de 16 caracteres>
-
 # Firebase Storage (StorageConfig lee este archivo desde classpath al iniciar)
 firebase.bucket.name=<tu-bucket>.firebasestorage.app
 firebase.storage.path=<carpeta-storage>
@@ -196,9 +211,16 @@ firebase.json.path=firebase
 firebase.json.file=<archivo-credenciales-firebase>.json
 ```
 
+Para las **credenciales de correo SMTP** (necesarias para activación de auto-registro y recuperación de contraseña), `application.properties` importa de forma opcional `src/main/resources/application-secrets.properties` (ignorado en `.gitignore` para no exponer secretos). Cree ese archivo localmente con:
+
+```properties
+spring.mail.username=<correo@gmail.com>
+spring.mail.password=<contraseña de aplicación de 16 caracteres>
+```
+
 > **Nota sobre arranque y enlaces de correo:** `StorageConfig` carga el archivo indicado en `firebase.json.path` / `firebase.json.file` durante el inicio de Spring Boot; asegúrese de colocar ese JSON en `src/main/resources/firebase/`. Asimismo, la URL base usada en los correos de activación y recuperación se toma de la constante `servidor.http` en la tabla `constante` (por defecto `http://localhost`, editable desde `/constante/listado`).
 
-### 3. Ejecutar
+### 4. Ejecutar
 
 ```bash
 mvn spring-boot:run
