@@ -1,9 +1,11 @@
 package com.TrackFit.service;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import com.TrackFit.domain.Ejercicio;
 import com.TrackFit.domain.Rutina;
 import com.TrackFit.domain.RutinaEjercicio;
@@ -13,7 +15,9 @@ import com.TrackFit.repository.EjercicioRepository;
 import com.TrackFit.repository.EntrenadorRepository;
 import com.TrackFit.repository.RutinaRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class RutinaService {
@@ -22,6 +26,7 @@ public class RutinaService {
     private final EjercicioRepository ejercicioRepository;
     private final ClienteRepository clienteRepository;
     private final EntrenadorRepository entrenadorRepository;
+    private final FirebaseStorageService firebaseStorageService;
 
     @Transactional(readOnly = true)
     public List<Ejercicio> getEjercicios() {
@@ -51,6 +56,12 @@ public class RutinaService {
     @Transactional
     public Rutina crearRutina(String cedulaCliente, String cedulaEntrenador,
                               String nombre, String observaciones) {
+        return crearRutina(cedulaCliente, cedulaEntrenador, nombre, observaciones, null);
+    }
+
+    @Transactional
+    public Rutina crearRutina(String cedulaCliente, String cedulaEntrenador,
+                              String nombre, String observaciones, MultipartFile imagenFile) {
 
         // Regla 1: el cliente debe existir y tener el rol CLIENTE
         Usuario cliente = clienteRepository.findClienteByCedula(cedulaCliente)
@@ -79,7 +90,21 @@ public class RutinaService {
         rutina.setObservaciones(observaciones);
         rutina.setActiva(true);
 
-        return rutinaRepository.save(rutina);
+        Rutina guardada = rutinaRepository.save(rutina);
+
+        if (imagenFile != null && !imagenFile.isEmpty()) {
+            try {
+                String rutaImagen = firebaseStorageService.uploadImage(
+                        imagenFile, "rutina", guardada.getIdRutina());
+                guardada.setRutaImagen(rutaImagen);
+                guardada = rutinaRepository.save(guardada);
+            } catch (IOException e) {
+                log.error("No fue posible almacenar la imagen de la rutina {}", guardada.getIdRutina(), e);
+                throw new IllegalStateException("imagen.error.subida", e);
+            }
+        }
+
+        return guardada;
     }
     
     @Transactional

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <head th:replace="~{general/fragmentos :: head}"/>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"/>
+
+        <div class="container my-5">
+            <div class="row justify-content-center">
+                <div class="col-lg-10 col-xl-9">
+                    <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+                        <div class="row g-0">
+                            <!-- Panel visual con imagen del gimnasio y logo -->
+                            <div class="col-md-5 d-none d-md-flex flex-column justify-content-between tf-auth-panel p-4 text-white position-relative">
+                                <img th:src="@{/img/instalaciones/Entrada.jpeg}" alt="TrackFit" class="tf-auth-bg"/>
+                                <div class="tf-auth-overlay"></div>
+
+                                <div class="position-relative">
+                                    <img th:src="@{/img/logo/Logo.jpeg}" alt="TrackFit" class="tf-auth-logo rounded-3 mb-3 shadow"/>
+                                    <h4 class="fw-bold mb-2">[[#{login.bienvenido}]]</h4>
+                                    <p class="small text-white-50 mb-0">[[#{index.subtitulo}]]</p>
+                                </div>
+
+                                <div class="position-relative d-flex flex-column gap-2 small">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="fa-solid fa-calendar-check text-warning"></i>
+                                        <span>[[#{login.beneficio.reservas}]]</span>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="fa-solid fa-dumbbell text-warning"></i>
+                                        <span>[[#{login.beneficio.rutinas}]]</span>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="fa-solid fa-chart-line text-warning"></i>
+                                        <span>[[#{login.beneficio.progreso}]]</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Panel del formulario -->
+                            <div class="col-md-7">
+                                <div class="d-md-none bg-dark text-white text-center py-4 border-bottom border-warning border-3">
+                                    <img th:src="@{/img/logo/Logo.jpeg}" alt="TrackFit" class="tf-auth-logo rounded-3 mb-2"/>
+                                    <div>
+                                        <small class="text-white-50">[[#{login.titulo}]]</small>
+                                    </div>
+                                </div>
+
+                                <div class="card-body p-4 p-lg-5">
+                                    <div class="mb-4">
+                                        <h3 class="fw-bold text-dark mb-1">[[#{login.titulo}]]</h3>
+                                        <p class="text-muted small mb-0">[[#{login.subtitulo}]]</p>
+                                    </div>
+
+                                    <!-- Alerta de Error de autenticación -->
+                                    <div th:if="${param.error != null}" class="alert alert-danger d-flex align-items-center gap-2 mb-3" role="alert">
+                                        <i class="fa-solid fa-circle-exclamation fs-5 flex-shrink-0"></i>
+                                        <div>[[#{login.error}]]</div>
+                                    </div>
+
+                                    <!-- Alerta de Cierre de sesión exitoso -->
+                                    <div th:if="${param.logout != null}" class="alert alert-success d-flex align-items-center gap-2 mb-3" role="alert">
+                                        <i class="fa-solid fa-circle-check fs-5 flex-shrink-0"></i>
+                                        <div>[[#{login.logout}]]</div>
+                                    </div>
+
+                                    <!-- Alerta de Activación exitosa -->
+                                    <div th:if="${todoOk != null}" class="alert alert-success d-flex align-items-center gap-2 mb-3" role="alert">
+                                        <i class="fa-solid fa-circle-check fs-5 flex-shrink-0"></i>
+                                        <div th:text="${todoOk}"></div>
+                                    </div>
+
+                                    <!-- Formulario de inicio de sesión -->
+                                    <form method="POST" th:action="@{/login}">
+                                        <div class="mb-3">
+                                            <label for="username" class="form-label fw-semibold text-muted small">
+                                                <i class="fa-solid fa-user me-1 text-primary"></i> [[#{login.usuario}]]
+                                            </label>
+                                            <div class="input-group">
+                                                <span class="input-group-text bg-light border-end-0">
+                                                    <i class="fa-solid fa-user-lock text-muted"></i>
+                                                </span>
+                                                <input class="form-control border-start-0" id="username" type="text" name="username"
+                                                       th:placeholder="#{login.usuario}" required autofocus/>
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-4">
+                                            <label for="password" class="form-label fw-semibold text-muted small">
+                                                <i class="fa-solid fa-key me-1 text-primary"></i> [[#{login.contrasena}]]
+                                            </label>
+                                            <div class="input-group">
+                                                <span class="input-group-text bg-light border-end-0">
+                                                    <i class="fa-solid fa-lock text-muted"></i>
+                                                </span>
+                                                <input class="form-control border-start-0" id="password" type="password" name="password"
+                                                       th:placeholder="#{login.contrasena}" required/>
+                                            </div>
+                                        </div>
+
+                                        <div class="d-grid mb-3">
+                                            <button class="btn btn-primary py-2 fw-semibold d-flex align-items-center justify-content-center gap-2 shadow-sm" type="submit">
+                                                <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                                                <span>[[#{login.titulo}]]</span>
+                                            </button>
+                                        </div>
+
+                                        <div class="d-flex justify-content-between gap-2 mb-3">
+                                            <a th:href="@{/registro/nuevo}" class="btn btn-outline-primary btn-sm flex-fill">
+                                                <i class="fa-solid fa-user-plus me-1"></i> [[#{accion.registrar}]]
+                                            </a>
+                                            <a th:href="@{/registro/recordar}" class="btn btn-outline-info btn-sm flex-fill">
+                                                <i class="fa-solid fa-envelope me-1"></i> [[#{accion.recordar}]]
+                                            </a>
+                                        </div>
+
+                                        <div class="text-center">
+                                            <a th:href="@{/}" class="text-decoration-none text-muted small">
+                                                <i class="fa-solid fa-arrow-left me-1"></i> [[#{accion.cancelar}]]
+                                            </a>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer th:replace="~{general/fragmentos :: footer}"/>
+    </body>
+</html>

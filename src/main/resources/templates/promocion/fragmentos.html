@@ -1,0 +1,207 @@
+<!-- Fragmento #1: Botón para nueva promoción y Modal con formulario unificado -->
+<section th:fragment="botonCrear" sec:authorize="hasRole('ROLE_ADMINISTRADOR')">
+    <div class="container mb-4">
+        <div class="row align-items-center">
+            <div class="col-md-6 mb-2 mb-md-0">
+                <button type="button"
+                        class="btn btn-primary px-4 py-2 shadow-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#promocionModal"
+                        data-modo="agregar">
+                    <i class="fa-solid fa-plus me-1"></i> [[#{promocion.agregar}]]
+                </button>
+            </div>
+            <div class="col-md-6 text-md-end text-muted small">
+                <i class="fa-solid fa-circle-info text-primary me-1"></i>
+                <span>[[#{promocion.nota.vigencia}]]</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Crear o Editar Promoción -->
+    <div class="modal fade" id="promocionModal" tabindex="-1" aria-hidden="true"
+         th:data-titulo-agregar="#{promocion.agregar}"
+         th:data-titulo-editar="#{promocion.editar}">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 shadow">
+                <form id="promocionForm" method="post" th:action="@{/promocion/guardar}" enctype="multipart/form-data">
+                    <div class="modal-header bg-dark text-white rounded-top-4">
+                        <h5 class="modal-title fw-bold" id="promocionModalTitulo">
+                            <i class="fa-solid fa-bullhorn text-warning me-2"></i> [[#{promocion.agregar}]]
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" th:aria-label="#{accion.cerrar}"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <input type="hidden" id="promocionId" name="idPromocion"/>
+
+                        <!-- Título -->
+                        <div class="mb-3">
+                            <label for="promocionTitulo" class="form-label fw-semibold">[[#{promocion.nombre}]] *</label>
+                            <input type="text" id="promocionTitulo" name="titulo" class="form-control" maxlength="100"
+                                   th:placeholder="#{promocion.titulo.placeholder}" required/>
+                        </div>
+
+                        <!-- Descripción -->
+                        <div class="mb-3">
+                            <label for="promocionDescripcion" class="form-label fw-semibold">[[#{promocion.descripcion}]]</label>
+                            <textarea id="promocionDescripcion" name="descripcion" rows="3" class="form-control" maxlength="255"
+                                      th:placeholder="#{promocion.descripcion.placeholder}"></textarea>
+                        </div>
+
+                        <!-- Fechas de vigencia -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-6">
+                                <label for="promocionFechaInicio" class="form-label fw-semibold">[[#{promocion.fecha.inicio}]]</label>
+                                <input type="date" id="promocionFechaInicio" name="fechaInicio" class="form-control"/>
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="promocionFechaFin" class="form-label fw-semibold">[[#{promocion.fecha.fin}]]</label>
+                                <input type="date" id="promocionFechaFin" name="fechaFin" class="form-control"/>
+                            </div>
+                        </div>
+
+                        <!-- Enlace de destino -->
+                        <div class="mb-3">
+                            <label for="promocionEnlace" class="form-label fw-semibold">
+                                [[#{promocion.enlace}]] <span class="text-muted fw-normal">[[#{general.opcional}]]</span>
+                            </label>
+                            <input type="text" id="promocionEnlace" name="enlaceDestino" class="form-control" maxlength="255"
+                                   th:placeholder="#{promocion.enlace.placeholder}"/>
+                            <small class="text-muted d-block mt-1">[[#{promocion.enlace.ayuda}]]</small>
+                        </div>
+
+                        <!-- Imagen del banner (Firebase Storage) -->
+                        <div class="mb-3">
+                            <label for="promocionImagenFile" class="form-label fw-semibold">
+                                <i class="fa-regular fa-image text-primary me-1"></i> [[#{promocion.imagen}]] <span id="promocionImagenReq">*</span>
+                            </label>
+                            <div class="mb-2 d-none" data-preview-box="promocionImagenPreview">
+                                <img id="promocionImagenPreview" alt="Vista previa" class="rounded-3 border w-100 object-fit-cover" style="max-height: 160px;"/>
+                            </div>
+                            <input type="file" id="promocionImagenFile" name="imagenFile" class="form-control" accept="image/*" data-preview="promocionImagenPreview"/>
+                            <small id="promocionImagenHelp" class="text-muted d-none mt-1">[[#{promocion.imagen.ayuda.edicion}]]</small>
+                            <small class="text-muted d-block mt-1">[[#{imagen.ayuda}]]</small>
+                        </div>
+
+                        <!-- Estado activo -->
+                        <div class="form-check form-switch mt-2">
+                            <input type="checkbox" id="promocionActivo" name="activo" class="form-check-input" checked/>
+                            <label class="form-check-label fw-semibold" for="promocionActivo">[[#{promocion.estado}]] [[#{general.activo}]]</label>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light rounded-bottom-4">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="fa-solid fa-xmark me-1"></i> [[#{accion.cerrar}]]
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa-solid fa-floppy-disk me-1"></i> [[#{accion.guardar}]]
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Fragmento #2: Listado de Promociones -->
+<section th:fragment="listado">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+            <h4 class="fw-bold mb-0 text-dark">
+                <i class="fa-solid fa-images text-primary me-2"></i> [[#{promocion.catalogo}]]
+            </h4>
+            <span class="badge bg-primary fs-6 px-3 py-2 rounded-pill shadow-sm">
+                [[#{promocion.total(${totalPromociones})}]]
+            </span>
+        </div>
+
+        <div th:if="${promociones != null and !promociones.empty}" class="row g-4 align-items-stretch">
+            <div th:each="pr : ${promociones}" class="col-lg-4 col-md-6 d-flex">
+                <div class="card card-plan w-100 overflow-hidden d-flex flex-column">
+                    <div class="position-relative">
+                        <img th:src="${pr.rutaImagen}" th:alt="${pr.titulo}"
+                             class="w-100 object-fit-cover" style="height: 190px;"/>
+                        <div class="position-absolute top-0 end-0 m-2 d-flex gap-1">
+                            <span class="badge rounded-pill shadow-sm"
+                                  th:classappend="${pr.activo} ? 'bg-success' : 'bg-secondary'"
+                                  th:text="${pr.activo} ? #{general.activo} : #{general.inactivo}">
+                                Activo
+                            </span>
+                            <span th:if="${pr.vigenteHoy}" class="badge rounded-pill bg-warning text-dark shadow-sm">
+                                <i class="fa-solid fa-bolt me-1"></i> [[#{promocion.visible}]]
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="p-4 d-flex flex-column flex-grow-1">
+                        <h5 class="fw-bold text-dark mb-2" th:text="${pr.titulo}">Título promoción</h5>
+                        <p class="text-muted small mb-3 flex-grow-1"
+                           th:text="${pr.descripcion != null and !pr.descripcion.isBlank()} ? ${pr.descripcion} : #{promocion.sin.descripcion}">
+                            Descripción
+                        </p>
+
+                        <div class="small text-muted mb-2">
+                            <i class="fa-regular fa-calendar text-primary me-1"></i>
+                            <span th:if="${pr.fechaInicio != null or pr.fechaFin != null}">
+                                <span th:text="${pr.fechaInicio != null} ? ${#temporals.format(pr.fechaInicio, 'dd/MM/yyyy')} : '—'"></span>
+                                <span> → </span>
+                                <span th:text="${pr.fechaFin != null} ? ${#temporals.format(pr.fechaFin, 'dd/MM/yyyy')} : '—'"></span>
+                            </span>
+                            <span th:unless="${pr.fechaInicio != null or pr.fechaFin != null}">
+                                [[#{promocion.sin.limite}]]
+                            </span>
+                        </div>
+
+                        <div th:if="${pr.enlaceDestino != null and !pr.enlaceDestino.isBlank()}" class="small text-truncate mb-3">
+                            <i class="fa-solid fa-link text-primary me-1"></i>
+                            <span class="text-primary fw-medium" th:text="${pr.enlaceDestino}">/registro/nuevo</span>
+                        </div>
+
+                        <div class="pt-3 border-top d-flex gap-2 justify-content-end align-items-center mt-auto" sec:authorize="hasRole('ROLE_ADMINISTRADOR')">
+                            <form method="post" th:action="@{/promocion/cambiar-estado}" class="d-inline">
+                                <input type="hidden" name="idPromocion" th:value="${pr.idPromocion}"/>
+                                <button type="submit" class="btn btn-sm btn-outline-secondary"
+                                        th:title="${pr.activo} ? #{accion.desactivar} : #{accion.activar}">
+                                    <i class="fa-solid" th:classappend="${pr.activo} ? 'fa-toggle-on text-success fs-5' : 'fa-toggle-off text-muted fs-5'"></i>
+                                </button>
+                            </form>
+
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-primary"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#promocionModal"
+                                    data-modo="editar"
+                                    th:data-id="${pr.idPromocion}"
+                                    th:data-titulo="${pr.titulo}"
+                                    th:data-descripcion="${pr.descripcion}"
+                                    th:data-inicio="${pr.fechaInicio}"
+                                    th:data-fin="${pr.fechaFin}"
+                                    th:data-enlace="${pr.enlaceDestino}"
+                                    th:data-activo="${pr.activo}"
+                                    th:data-imagen="${pr.rutaImagen}">
+                                <i class="fa-solid fa-pen-to-square me-1"></i> [[#{accion.editar}]]
+                            </button>
+
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-danger"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#confirmModal"
+                                    th:data-bs-id="${pr.idPromocion}"
+                                    th:data-bs-descripcion="${pr.titulo}"
+                                    th:data-bs-action="@{/promocion/eliminar}"
+                                    data-bs-param="idPromocion">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${promociones == null or promociones.empty}" class="card p-5 text-center text-muted">
+            <i class="fa-solid fa-bullhorn fs-1 mb-3 text-secondary"></i>
+            <h5>[[#{lista.vacia}]]</h5>
+            <p class="small">[[#{promocion.lista.vacia.ayuda}]]</p>
+        </div>
+    </div>
+</section>

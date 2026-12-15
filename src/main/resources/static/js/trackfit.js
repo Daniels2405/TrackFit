@@ -14,6 +14,43 @@ document.addEventListener('DOMContentLoaded', function () {
         return boton.getAttribute(nombre) || '';
     }
 
+    function mostrarVistaPrevia(idImagen, url) {
+        const img = document.getElementById(idImagen);
+        if (!img) {
+            return;
+        }
+        const contenedor = document.querySelector('[data-preview-box="' + idImagen + '"]');
+        if (url) {
+            img.src = url;
+            img.classList.remove('d-none');
+            if (contenedor) {
+                contenedor.classList.remove('d-none');
+            }
+        } else {
+            img.removeAttribute('src');
+            img.classList.add('d-none');
+            if (contenedor) {
+                contenedor.classList.add('d-none');
+            }
+        }
+    }
+
+    document.querySelectorAll('input[type="file"][data-preview]').forEach(function (input) {
+        input.addEventListener('change', function () {
+            const idImagen = attr(input, 'data-preview');
+            const archivo = input.files && input.files[0];
+            if (!archivo) {
+                mostrarVistaPrevia(idImagen, '');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                mostrarVistaPrevia(idImagen, e.target.result);
+            };
+            reader.readAsDataURL(archivo);
+        });
+    });
+
     // ------------------------------------------------------------------
     // 1. Campo "Especialidad": solo visible cuando se marca el rol ENTRENADOR
     // ------------------------------------------------------------------
@@ -131,8 +168,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 document.getElementById('planAnticipacion').value = attr(boton, 'data-anticipacion');
                 document.getElementById('planBeneficiosTexto').value = attr(boton, 'data-beneficios');
                 document.getElementById('planActivo').checked = attr(boton, 'data-activo') === 'true';
+                mostrarVistaPrevia('planImagenPreview', attr(boton, 'data-imagen'));
             } else {
                 document.getElementById('planActivo').checked = true;
+                mostrarVistaPrevia('planImagenPreview', '');
             }
         });
     }
@@ -169,9 +208,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 document.getElementById('clienteCorreo').value = attr(boton, 'data-correo');
                 document.getElementById('clienteTelefono').value = attr(boton, 'data-telefono');
                 document.getElementById('clienteActivo').checked = attr(boton, 'data-activo') === 'true';
+                mostrarVistaPrevia('clienteImagenPreview', attr(boton, 'data-imagen'));
             } else {
                 cedula.value = '';
                 document.getElementById('clienteActivo').checked = true;
+                mostrarVistaPrevia('clienteImagenPreview', '');
             }
         });
     }
@@ -212,6 +253,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 document.getElementById('usuarioTelefono').value = attr(boton, 'data-telefono');
                 document.getElementById('usuarioEspecialidad').value = attr(boton, 'data-especialidad');
                 document.getElementById('usuarioActivo').checked = attr(boton, 'data-activo') === 'true';
+                mostrarVistaPrevia('usuarioImagenPreview', attr(boton, 'data-imagen'));
 
                 attr(boton, 'data-roles').split(',').forEach(function (idRol) {
                     const chk = document.getElementById('rol_' + idRol.trim());
@@ -222,9 +264,78 @@ document.addEventListener('DOMContentLoaded', function () {
             } else {
                 cedula.value = '';
                 document.getElementById('usuarioActivo').checked = true;
+                mostrarVistaPrevia('usuarioImagenPreview', '');
             }
 
             actualizarEspecialidad(false);
+        });
+    }
+
+    // ------------------------------------------------------------------
+    // 6b. Modal de PROMOCIÓN: modo agregar / editar
+    // ------------------------------------------------------------------
+    const promocionModal = document.getElementById('promocionModal');
+    if (promocionModal) {
+        promocionModal.addEventListener('show.bs.modal', function (event) {
+            const boton = event.relatedTarget;
+            const editar = boton && boton.getAttribute('data-modo') === 'editar';
+            document.getElementById('promocionForm').reset();
+
+            const inputImagen = document.getElementById('promocionImagenFile');
+            const reqMark = document.getElementById('promocionImagenReq');
+            const helpImagen = document.getElementById('promocionImagenHelp');
+
+            document.getElementById('promocionId').value = editar ? attr(boton, 'data-id') : '';
+            document.getElementById('promocionModalTitulo').textContent =
+                editar ? promocionModal.dataset.tituloEditar : promocionModal.dataset.tituloAgregar;
+
+            inputImagen.required = !editar;
+            if (reqMark) {
+                reqMark.classList.toggle('d-none', editar);
+            }
+            if (helpImagen) {
+                helpImagen.classList.toggle('d-none', !editar);
+            }
+
+            if (editar) {
+                document.getElementById('promocionTitulo').value = attr(boton, 'data-titulo');
+                document.getElementById('promocionDescripcion').value = attr(boton, 'data-descripcion');
+                document.getElementById('promocionFechaInicio').value = attr(boton, 'data-inicio');
+                document.getElementById('promocionFechaFin').value = attr(boton, 'data-fin');
+                document.getElementById('promocionEnlace').value = attr(boton, 'data-enlace');
+                document.getElementById('promocionActivo').checked = attr(boton, 'data-activo') === 'true';
+                mostrarVistaPrevia('promocionImagenPreview', attr(boton, 'data-imagen'));
+            } else {
+                document.getElementById('promocionActivo').checked = true;
+                mostrarVistaPrevia('promocionImagenPreview', '');
+            }
+        });
+    }
+
+    // ------------------------------------------------------------------
+    // 6c. Galería de Instalaciones (Lightbox en Inicio)
+    // ------------------------------------------------------------------
+    const instalacionModal = document.getElementById('instalacionModal');
+    if (instalacionModal) {
+        instalacionModal.addEventListener('show.bs.modal', function (event) {
+            const trigger = event.relatedTarget;
+            if (!trigger) {
+                return;
+            }
+            const img = document.getElementById('instalacionModalImg');
+            const titulo = document.getElementById('instalacionModalTitulo');
+            const desc = document.getElementById('instalacionModalDesc');
+
+            if (img) {
+                img.src = attr(trigger, 'data-img');
+                img.alt = attr(trigger, 'data-titulo');
+            }
+            if (titulo) {
+                titulo.textContent = attr(trigger, 'data-titulo');
+            }
+            if (desc) {
+                desc.textContent = attr(trigger, 'data-descripcion');
+            }
         });
     }
 

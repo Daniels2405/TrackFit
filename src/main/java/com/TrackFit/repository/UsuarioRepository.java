@@ -33,5 +33,13 @@ public interface UsuarioRepository extends JpaRepository<Usuario, String> {
 
     // Listar usuarios activos
     List<Usuario> findByActivoTrue();
+
+    Optional<Usuario> findByUsernameAndActivoTrue(String username);
+
+    Optional<Usuario> findByUsernameAndPassword(String username, String password);
+
+    Optional<Usuario> findByUsernameOrCorreo(String username, String correo);
+
+    boolean existsByUsernameOrCorreo(String username, String correo);
 }
 

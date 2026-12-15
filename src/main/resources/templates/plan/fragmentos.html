@@ -1,5 +1,5 @@
 <!-- Fragmento #1: Botón para nuevo plan y Modal con formulario unificado -->
-<section th:fragment="botonCrear">
+<section th:fragment="botonCrear" sec:authorize="hasRole('ROLE_ADMINISTRADOR')">
     <div class="container mb-4">
         <div class="row align-items-center">
             <div class="col-md-6 mb-2 mb-md-0">
@@ -24,7 +24,7 @@
          th:data-titulo-editar="#{plan.editar}">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content rounded-4 shadow">
-                <form id="planForm" method="post" th:action="@{/plan/guardar}">
+                <form id="planForm" method="post" th:action="@{/plan/guardar}" enctype="multipart/form-data">
                     <div class="modal-header bg-dark text-white rounded-top-4">
                         <h5 class="modal-title fw-bold" id="planModalTitulo">
                             <i class="fa-solid fa-layer-group text-warning me-2"></i> [[#{plan.agregar}]]
@@ -63,6 +63,18 @@
                             <label for="planBeneficiosTexto" class="form-label fw-semibold">[[#{plan.beneficios}]]</label>
                             <textarea id="planBeneficiosTexto" name="beneficiosTexto" rows="4" class="form-control" th:placeholder="#{plan.beneficios.placeholder}"></textarea>
                             <small class="text-muted d-block mt-1">[[#{plan.beneficios.ayuda}]]</small>
+                        </div>
+
+                        <!-- Imagen del plan (Firebase Storage) -->
+                        <div class="mb-3">
+                            <label for="planImagenFile" class="form-label fw-semibold">
+                                <i class="fa-regular fa-image text-primary me-1"></i> [[#{plan.imagen}]] <span class="text-muted fw-normal">[[#{general.opcional}]]</span>
+                            </label>
+                            <div class="mb-2 d-none" data-preview-box="planImagenPreview">
+                                <img id="planImagenPreview" alt="Vista previa" class="rounded-3 border w-100 object-fit-cover" style="max-height: 150px;"/>
+                            </div>
+                            <input type="file" id="planImagenFile" name="imagenFile" class="form-control" accept="image/*" data-preview="planImagenPreview"/>
+                            <small class="text-muted d-block mt-1">[[#{imagen.ayuda}]]</small>
                         </div>
 
                         <!-- Estado activo -->
@@ -109,6 +121,11 @@
                         <i class="fa-solid fa-star me-1"></i> [[#{plan.recomendado}]]
                     </span>
 
+                    <div th:if="${p.rutaImagen != null and !p.rutaImagen.isBlank()}" class="mb-3">
+                        <img th:src="${p.rutaImagen}" th:alt="${p.nombre}"
+                             class="w-100 rounded-3 object-fit-cover border" style="height: 140px;"/>
+                    </div>
+
                     <div class="d-flex justify-content-between align-items-start mb-2">
                         <h3 class="fw-bold text-dark mb-0" th:text="${p.nombre}">Standard</h3>
                         <span class="badge rounded-pill"
@@ -154,7 +171,7 @@
                     <!-- Construcción de texto de beneficios para edición en modal -->
                     <th:block th:with="textoBeneficiosConcat=${p.beneficios != null ? #strings.listJoin(p.beneficios.![descripcion], '&#10;') : ''}">
                         <!-- Acciones al pie de la tarjeta -->
-                        <div class="pt-3 border-top d-flex gap-2 justify-content-end align-items-center">
+                        <div class="pt-3 border-top d-flex gap-2 justify-content-end align-items-center" sec:authorize="hasRole('ROLE_ADMINISTRADOR')">
                             <!-- Alternar Activar/Desactivar -->
                             <form method="post" th:action="@{/plan/cambiar-estado}" class="d-inline">
                                 <input type="hidden" name="idPlan" th:value="${p.idPlan}"/>
@@ -177,7 +194,8 @@
                                     th:data-duracion="${p.duracionDias}"
                                     th:data-anticipacion="${p.anticipacionReservaDias}"
                                     th:data-beneficios="${textoBeneficiosConcat}"
-                                    th:data-activo="${p.activo}">
+                                    th:data-activo="${p.activo}"
+                                    th:data-imagen="${p.rutaImagen}">
                                 <i class="fa-solid fa-pen-to-square me-1"></i> [[#{accion.editar}]]
                             </button>
 

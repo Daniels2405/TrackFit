@@ -7,6 +7,7 @@ import java.util.Locale;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,6 +20,7 @@ import com.TrackFit.domain.Membresia;
 import com.TrackFit.service.ClienteService;
 import com.TrackFit.service.MembresiaService;
 import com.TrackFit.service.PlanMembresiaService;
+import com.TrackFit.service.UsuarioService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -35,6 +37,7 @@ public class MembresiaController {
     private final MembresiaService membresiaService;
     private final ClienteService clienteService;
     private final PlanMembresiaService planMembresiaService;
+    private final UsuarioService usuarioService;
     private final MessageSource messageSource;
 
     @GetMapping("/listado")
@@ -128,12 +131,21 @@ public class MembresiaController {
 
     @GetMapping("/consulta")
     public String consultarMembresia(
-            @RequestParam("cedulaCliente") String cedulaCliente,
+            @RequestParam(value = "cedulaCliente", required = false) String cedulaCliente,
+            Authentication authentication,
             Model model) {
 
-        var membresias = membresiaService.getMembresiasPorCliente(cedulaCliente);
+        boolean puedeConsultarOtro = usuarioService.tieneAlgunRol(authentication, "ADMINISTRADOR", "RECEPCION");
+        if (!puedeConsultarOtro) {
+            cedulaCliente = usuarioService.getCedulaPorAuthentication(authentication);
+        }
+
+        var membresias = (cedulaCliente != null && !cedulaCliente.isBlank())
+                ? membresiaService.getMembresiasPorCliente(cedulaCliente)
+                : java.util.Collections.emptyList();
 
         model.addAttribute("membresias", membresias);
+        model.addAttribute("cedulaCliente", cedulaCliente);
 
         return "membresia/consulta";
     }

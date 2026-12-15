@@ -1,12 +1,15 @@
 package com.TrackFit.service;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.TrackFit.domain.Rol;
 import com.TrackFit.domain.Usuario;
@@ -31,6 +34,8 @@ public class ClienteService {
     private final ClienteRepository clienteRepository;
     private final UsuarioRepository usuarioRepository;
     private final RolRepository rolRepository;
+    private final FirebaseStorageService firebaseStorageService;
+    private final PasswordEncoder passwordEncoder;
 
     @Transactional(readOnly = true)
     public List<Usuario> getClientes(boolean soloActivos) {
@@ -77,8 +82,13 @@ public class ClienteService {
 
     @Transactional
     public Usuario saveCliente(Usuario cliente, boolean esEdicion) {
+        return saveCliente(cliente, esEdicion, null);
+    }
+
+    @Transactional
+    public Usuario saveCliente(Usuario cliente, boolean esEdicion, MultipartFile imagenFile) {
         if (!esEdicion) {
-            // Garantizar que en creación se le asigne el rol CLIENTE
+            // Garantizar que en creación se le asigne el rol CLIENTE y se encripte la clave
             Rol rolCliente = rolRepository.findByRol("CLIENTE")
                     .orElseThrow(() -> new IllegalStateException("El rol CLIENTE no está configurado en la base de datos."));
 
@@ -88,15 +98,38 @@ public class ClienteService {
             if (!cliente.getRoles().contains(rolCliente)) {
                 cliente.getRoles().add(rolCliente);
             }
+            cliente.setPassword(passwordEncoder.encode(cliente.getPassword()));
             cliente.setActivo(true);
         } else {
-            // En edición, preservar los roles existentes
+            // En edición, preservar los roles y la contraseña actual si viene en blanco
             usuarioRepository.findById(cliente.getCedula()).ifPresent(original -> {
                 cliente.setRoles(original.getRoles());
+                if (cliente.getPassword() == null || cliente.getPassword().isBlank()) {
+                    cliente.setPassword(original.getPassword());
+                } else {
+                    cliente.setPassword(passwordEncoder.encode(cliente.getPassword()));
+                }
+                if (cliente.getRutaImagenPerfil() == null || cliente.getRutaImagenPerfil().isBlank()) {
+                    cliente.setRutaImagenPerfil(original.getRutaImagenPerfil());
+                }
             });
         }
 
-        return clienteRepository.save(cliente);
+        Usuario guardado = clienteRepository.save(cliente);
+
+        if (imagenFile != null && !imagenFile.isEmpty()) {
+            try {
+                String rutaImagen = firebaseStorageService.uploadImage(
+                        imagenFile, "usuario", guardado.getCedula());
+                guardado.setRutaImagenPerfil(rutaImagen);
+                guardado = clienteRepository.save(guardado);
+            } catch (IOException e) {
+                log.error("No fue posible almacenar la imagen del cliente {}", guardado.getCedula(), e);
+                throw new IllegalStateException("imagen.error.subida", e);
+            }
+        }
+
+        return guardado;
     }
 
     @Transactional

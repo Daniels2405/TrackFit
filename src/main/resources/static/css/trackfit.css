@@ -46,7 +46,8 @@ body {
 .navbar-trackfit .nav-link {
   color: #D1D8DB !important;
   font-weight: 500;
-  padding: 0.6rem 1rem !important;
+  padding: 0.5rem 0.75rem !important;
+  white-space: nowrap;
   transition: color 0.2s ease-in-out;
 }
 
@@ -157,4 +158,196 @@ footer {
 
 .max-w-600 {
   max-width: 600px;
+}
+
+/* ==========================================================================
+   Identidad visual: Logo, Hero, Promociones, Instalaciones y Auth
+   ========================================================================== */
+
+.tf-navbar-logo {
+  height: 40px;
+  width: auto;
+  border-radius: 0.45rem;
+  object-fit: contain;
+}
+
+.tf-footer-logo {
+  height: 36px;
+  width: auto;
+  border-radius: 0.45rem;
+  object-fit: contain;
+  opacity: 0.92;
+}
+
+/* Hero principal con imagen de instalaciones de fondo */
+.tf-hero {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--tf-dark);
+  border-bottom: 3px solid var(--tf-accent);
+}
+
+.tf-hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: saturate(1.05);
+}
+
+.tf-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, rgba(15, 27, 32, 0.92) 0%, rgba(10, 79, 90, 0.80) 60%, rgba(15, 27, 32, 0.88) 100%);
+}
+
+.tf-hero-logo-card {
+  background: rgba(15, 27, 32, 0.72);
+  border: 1px solid rgba(242, 179, 61, 0.45);
+  backdrop-filter: blur(6px);
+}
+
+.tf-hero-logo {
+  max-height: 150px;
+  width: auto;
+}
+
+/* Carrusel dinámico de promociones */
+.tf-promo-carousel {
+  border: 1px solid rgba(15, 27, 32, 0.1);
+}
+
+.tf-promo-carousel .carousel-control-prev,
+.tf-promo-carousel .carousel-control-next,
+.tf-promo-carousel .carousel-indicators {
+  z-index: 5;
+}
+
+.tf-promo-carousel .carousel-control-prev,
+.tf-promo-carousel .carousel-control-next {
+  width: 8%;
+}
+
+.tf-promo-slide {
+  height: 360px;
+  background-color: var(--tf-dark);
+}
+
+.tf-promo-img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+
+.tf-promo-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(15, 27, 32, 0.90) 0%, rgba(15, 27, 32, 0.65) 50%, rgba(15, 27, 32, 0.20) 100%);
+  pointer-events: none;
+}
+
+.tf-promo-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  z-index: 2;
+  pointer-events: none;
+  padding-left: 4.5rem !important;
+  padding-right: 4.5rem !important;
+}
+
+.tf-promo-content a,
+.tf-promo-content button {
+  pointer-events: auto;
+}
+
+/* Galería decorativa de instalaciones */
+.tf-facility-card {
+  position: relative;
+  height: 270px;
+  background-color: var(--tf-dark);
+  border: 1px solid rgba(15, 27, 32, 0.08);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.tf-facility-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 14px 30px rgba(15, 27, 32, 0.18) !important;
+}
+
+.tf-facility-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.tf-facility-card:hover .tf-facility-img {
+  transform: scale(1.06);
+}
+
+.tf-facility-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  padding: 1.5rem;
+  background: linear-gradient(180deg, rgba(15, 27, 32, 0.05) 25%, rgba(15, 27, 32, 0.90) 100%);
+}
+
+/* Paneles visuales de Login y Registro */
+.tf-auth-panel {
+  min-height: 460px;
+  background-color: var(--tf-dark);
+}
+
+.tf-auth-banner {
+  background-color: var(--tf-dark);
+}
+
+.tf-auth-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tf-auth-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, rgba(15, 27, 32, 0.88) 0%, rgba(10, 79, 90, 0.82) 100%);
+}
+
+.tf-auth-logo {
+  height: 64px;
+  width: auto;
+  object-fit: contain;
+}
+
+.tf-banner-logo {
+  height: 46px;
+  width: auto;
+  object-fit: contain;
+}
+
+.border-dashed {
+  border: 2px dashed rgba(14, 111, 126, 0.25) !important;
+}
+
+@media (max-width: 767.98px) {
+  .tf-promo-slide {
+    height: 300px;
+  }
+
+  .tf-facility-card {
+    height: 230px;
+  }
 }

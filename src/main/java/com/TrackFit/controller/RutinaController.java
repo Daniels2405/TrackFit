@@ -3,15 +3,18 @@ import java.math.BigDecimal;
 import java.util.Locale;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.TrackFit.service.ClienteService;
 import com.TrackFit.service.RutinaService;
+import com.TrackFit.service.UsuarioService;
 import lombok.RequiredArgsConstructor;
 
 @Controller
@@ -21,6 +24,7 @@ public class RutinaController {
 
     private final RutinaService rutinaService;
     private final ClienteService clienteService;
+    private final UsuarioService usuarioService;
     private final MessageSource messageSource;
 
     @GetMapping("/listado")
@@ -41,9 +45,15 @@ public class RutinaController {
 
     @GetMapping("/mi-rutina")
     public String miRutina(@RequestParam(value = "cedula", required = false) String cedula,
+                           Authentication authentication,
                            Model model) {
 
-        model.addAttribute("clientes", clienteService.getClientes(true));
+        boolean esAdmin = usuarioService.tieneAlgunRol(authentication, "ADMINISTRADOR");
+        if (esAdmin) {
+            model.addAttribute("clientes", clienteService.getClientes(true));
+        } else {
+            cedula = usuarioService.getCedulaPorAuthentication(authentication);
+        }
         model.addAttribute("cedula", cedula);
 
         if (cedula != null && !cedula.isBlank()) {
@@ -56,11 +66,12 @@ public class RutinaController {
                         @RequestParam("cedulaEntrenador") String cedulaEntrenador,
                         @RequestParam("nombre") String nombre,
                         @RequestParam(value = "observaciones", required = false) String observaciones,
+                        @RequestParam(value = "imagenFile", required = false) MultipartFile imagenFile,
                         RedirectAttributes redirectAttributes) {
         try {
-            rutinaService.crearRutina(cedulaCliente, cedulaEntrenador, nombre, observaciones);
+            rutinaService.crearRutina(cedulaCliente, cedulaEntrenador, nombre, observaciones, imagenFile);
             mostrarMensaje(redirectAttributes, "todoOk", "accion.guardado.ok");
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             mostrarMensaje(redirectAttributes, "error", e.getMessage());
         } catch (Exception e) {
             mostrarMensaje(redirectAttributes, "error", "error.general");

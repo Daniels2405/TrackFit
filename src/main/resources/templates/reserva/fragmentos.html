@@ -1,9 +1,9 @@
 <!-- Fragmento #1: Actividades disponibles (HU11), reservar (HU12) y mis reservas -->
-<section th:fragment="disponibles">
+<section th:fragment="disponibles" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
     <div class="container">
 
-        <!-- Selector temporal "Ver como cliente" (se reemplaza cuando exista el login) -->
-        <div class="card p-3 mb-4 border-warning">
+        <!-- Selector "Ver como cliente" solo para Administrador y Recepción -->
+        <div class="card p-3 mb-4 border-warning" sec:authorize="hasAnyRole('ROLE_ADMINISTRADOR', 'ROLE_RECEPCION')">
             <form method="get" th:action="@{/reserva/disponibles}" class="row g-2 align-items-center">
                 <div class="col-auto">
                     <span class="badge bg-warning text-dark">
@@ -50,6 +50,14 @@
                 <div class="row g-3 mb-5">
                     <div class="col-md-6 col-lg-4" th:each="h : ${horarios}">
                         <div class="card h-100 p-3">
+                            <div class="mb-2 position-relative overflow-hidden rounded-3 border">
+                                <img th:if="${h.actividad.rutaImagen != null and !h.actividad.rutaImagen.isBlank()}"
+                                     th:src="${h.actividad.rutaImagen}" th:alt="${h.actividad.nombre}"
+                                     class="w-100 object-fit-cover" style="height: 140px;"/>
+                                <img th:unless="${h.actividad.rutaImagen != null and !h.actividad.rutaImagen.isBlank()}"
+                                     th:src="@{/img/instalaciones/zona2.jpeg}" th:alt="${h.actividad.nombre}"
+                                     class="w-100 object-fit-cover opacity-75" style="height: 140px;"/>
+                            </div>
                             <h5 class="fw-bold mb-1" th:text="${h.actividad.nombre}">Yoga</h5>
                             <p class="small text-muted mb-2" th:text="${h.actividad.descripcion}">Descripción</p>
 

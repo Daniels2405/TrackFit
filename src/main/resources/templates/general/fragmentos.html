@@ -3,6 +3,7 @@
     <title>[[#{aplicacion.titulo}]] - [[#{aplicacion.eslogan}]]</title>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="icon" type="image/jpeg" th:href="@{/img/logo/Logo.jpeg}"/>
 
     <!-- Textos traducidos para las alertas de validación del navegador (los usa trackfit.js) -->
     <meta name="tf-validacion"
@@ -29,13 +30,12 @@
 </head>
 
 <!-- Fragmento #2: Header y Barra de navegación común -->
-<header th:fragment="header" class="header d-print-none">
+<header th:fragment="header" class="header d-print-none" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
     <nav class="navbar navbar-expand-lg navbar-dark navbar-trackfit py-2">
         <div class="container">
-            <!-- Logotipo de la aplicación con icono y acento dorado -->
-            <a th:href="@{/}" class="navbar-brand d-flex align-items-center gap-2 fs-4">
-                <i class="fa-solid fa-dumbbell"></i>
-                <span>Track<span class="text-warning">Fit</span></span>
+            <!-- Logotipo oficial de TrackFit -->
+            <a th:href="@{/}" class="navbar-brand d-flex align-items-center gap-2 py-0">
+                <img th:src="@{/img/logo/Logo.jpeg}" alt="TrackFit" class="tf-navbar-logo"/>
             </a>
 
             <!-- Botón colapsable para pantallas móviles -->
@@ -45,102 +45,213 @@
 
             <div class="collapse navbar-collapse justify-content-between" id="navbarPrincipal">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    
-                    <li class="nav-item">
-                        <a class="nav-link" th:href="@{/plan/listado}">
-                            <i class="fa-solid fa-layer-group me-1"></i> [[#{menu.planes}]]
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" th:href="@{/membresia/listado}">
-                            <i class="fa-solid fa-id-card me-1"></i> [[#{menu.membresias}]]
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" th:href="@{/actividad/listado}">
-                            <i class="fa-solid fa-person-biking me-1"></i> [[#{menu.actividades}]]
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" th:href="@{/horario/listado}">
-                            <i class="fa-regular fa-clock me-1"></i> [[#{menu.horarios}]]
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" th:href="@{/pago/listado}">
-                            <i class="fa-solid fa-money-bill-wave me-1"></i> [[#{menu.pagos}]]
-                        </a>
-                    </li>
-                    <!-- Centro de control para Recepción (HU03 - Socios / Clientes) -->
-                    <li class="nav-item">
-                        <a class="nav-link" th:href="@{/cliente/listado}">
-                            <i class="fa-solid fa-users me-1"></i> [[#{menu.clientes}]]
-                        </a>
-                    </li>
-                    <!-- Rutinas para Entrenadores (HU15) -->
-                    <li class="nav-item">
-                        <a class="nav-link" th:href="@{/rutina/listado}">
-                            <i class="fa-solid fa-dumbbell me-1"></i> [[#{menu.rutinas}]]
-                        </a>
-                    </li>
-                    <!-- Mi rutina para Clientes (HU16) -->
-                    <li class="nav-item">
-                        <a class="nav-link" th:href="@{/rutina/mi-rutina}">
-                            <i class="fa-solid fa-person-running me-1"></i> [[#{rutina.mi.rutina}]]
-                        </a>
-                    </li>
-                    <!-- Progreso físico de clientes (HU17 y HU18) -->
-                    <li class="nav-item">
-                        <a class="nav-link" th:href="@{/progreso/listado}">
-                            <i class="fa-solid fa-weight-scale me-1"></i> [[#{menu.progreso}]]
-                        </a>
-                    </li>
-                                        <!-- Reservas para Clientes (HU11 y HU12) -->
-                    <li class="nav-item">
-                        <a class="nav-link" th:href="@{/reserva/disponibles}">
-                            <i class="fa-solid fa-calendar-check me-1"></i> [[#{menu.reservas}]]
-                        </a>
-                    </li>
-                    <!-- Reportes de membresías, pagos y reservas (HU19) -->
-                    <li class="nav-item">
-                        <a class="nav-link" th:href="@{/reporte/listado}">
-                            <i class="fa-solid fa-chart-column me-1"></i> [[#{menu.reportes}]]
-                        </a>
-                    </li>
-                    <!-- Centro de control para Administradores (HU01 - Usuarios del sistema) -->
-                    <li class="nav-item">
-                        <a class="nav-link" th:href="@{/usuario/listado}">
-                            <i class="fa-solid fa-user-shield me-1"></i> [[#{menu.usuarios}]]
-                        </a>
-                    </li>
-                </ul>
-
-                <!-- Selector de idiomas -->
-                <ul class="navbar-nav">
-                    <li class="nav-item dropdown">
+                    <!-- Recepción: Clientes, Membresías, Pagos y Reportes -->
+                    <li class="nav-item dropdown" sec:authorize="hasAnyRole('ROLE_ADMINISTRADOR', 'ROLE_RECEPCION')">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="fa-solid fa-globe me-1"></i> [[#{menu.idioma}]]
+                            <i class="fa-solid fa-concierge-bell me-1"></i> [[#{rol.RECEPCION}]]
                         </a>
-                        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                            <!-- "?lang=xx" cambia el idioma y se queda en la misma página.
-                                 El check verde marca el idioma activo. -->
+                        <ul class="dropdown-menu shadow-sm">
                             <li>
-                                <a class="dropdown-item" href="?lang=es"
-                                   th:classappend="${#locale.language == 'es'} ? 'fw-semibold'">
-                                    <i class="fa-solid me-2"
-                                       th:classappend="${#locale.language == 'es'} ? 'fa-check text-success' : 'fa-language'"></i>[[#{menu.idioma.es}]]
+                                <a class="dropdown-item" th:href="@{/cliente/listado}">
+                                    <i class="fa-solid fa-users me-2 text-primary"></i>[[#{menu.clientes}]]
                                 </a>
                             </li>
                             <li>
-                                <a class="dropdown-item" href="?lang=en"
-                                   th:classappend="${#locale.language == 'en'} ? 'fw-semibold'">
-                                    <i class="fa-solid me-2"
-                                       th:classappend="${#locale.language == 'en'} ? 'fa-check text-success' : 'fa-language'"></i>[[#{menu.idioma.en}]]
+                                <a class="dropdown-item" th:href="@{/membresia/listado}">
+                                    <i class="fa-solid fa-id-card me-2 text-primary"></i>[[#{menu.membresias}]]
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" th:href="@{/pago/listado}">
+                                    <i class="fa-solid fa-money-bill-wave me-2 text-primary"></i>[[#{menu.pagos}]]
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"/></li>
+                            <li>
+                                <a class="dropdown-item" th:href="@{/reporte/listado}">
+                                    <i class="fa-solid fa-chart-column me-2 text-primary"></i>[[#{menu.reportes}]]
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <!-- Clases: Actividades, Horarios, Reservas e Inscritos -->
+                    <li class="nav-item dropdown" sec:authorize="hasAnyRole('ROLE_ADMINISTRADOR', 'ROLE_RECEPCION', 'ROLE_ENTRENADOR')">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fa-solid fa-calendar-days me-1"></i> [[#{menu.clases}]]
+                        </a>
+                        <ul class="dropdown-menu shadow-sm">
+                            <li sec:authorize="hasAnyRole('ROLE_ADMINISTRADOR', 'ROLE_RECEPCION')">
+                                <a class="dropdown-item" th:href="@{/actividad/listado}">
+                                    <i class="fa-solid fa-person-biking me-2 text-primary"></i>[[#{menu.actividades}]]
+                                </a>
+                            </li>
+                            <li sec:authorize="hasAnyRole('ROLE_ADMINISTRADOR', 'ROLE_RECEPCION')">
+                                <a class="dropdown-item" th:href="@{/horario/listado}">
+                                    <i class="fa-regular fa-clock me-2 text-primary"></i>[[#{menu.horarios}]]
+                                </a>
+                            </li>
+                            <li sec:authorize="hasAnyRole('ROLE_ADMINISTRADOR', 'ROLE_RECEPCION')">
+                                <a class="dropdown-item" th:href="@{/reserva/disponibles}">
+                                    <i class="fa-solid fa-calendar-check me-2 text-primary"></i>[[#{menu.reservas}]]
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" th:href="@{/reserva/inscritos}">
+                                    <i class="fa-solid fa-clipboard-list me-2 text-primary"></i>[[#{menu.inscritos}]]
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <!-- Entrenamiento: Rutinas y Progreso (Entrenadores / Admin) -->
+                    <li class="nav-item dropdown" sec:authorize="hasAnyRole('ROLE_ADMINISTRADOR', 'ROLE_ENTRENADOR')">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fa-solid fa-dumbbell me-1"></i> [[#{menu.entrenamiento}]]
+                        </a>
+                        <ul class="dropdown-menu shadow-sm">
+                            <li>
+                                <a class="dropdown-item" th:href="@{/rutina/listado}">
+                                    <i class="fa-solid fa-dumbbell me-2 text-primary"></i>[[#{menu.rutinas}]]
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" th:href="@{/progreso/listado}">
+                                    <i class="fa-solid fa-weight-scale me-2 text-primary"></i>[[#{menu.progreso}]]
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <!-- Mi espacio: Portal del Cliente -->
+                    <li class="nav-item dropdown" sec:authorize="hasAnyRole('ROLE_ADMINISTRADOR', 'ROLE_CLIENTE')">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fa-solid fa-person-running me-1"></i> [[#{menu.mi.espacio}]]
+                        </a>
+                        <ul class="dropdown-menu shadow-sm">
+                            <li sec:authorize="hasRole('ROLE_CLIENTE')">
+                                <a class="dropdown-item" th:href="@{/membresia/consulta}">
+                                    <i class="fa-solid fa-id-badge me-2 text-primary"></i>[[#{menu.mi.membresia}]]
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" th:href="@{/rutina/mi-rutina}">
+                                    <i class="fa-solid fa-person-running me-2 text-primary"></i>[[#{rutina.mi.rutina}]]
+                                </a>
+                            </li>
+                            <li sec:authorize="hasRole('ROLE_CLIENTE')">
+                                <a class="dropdown-item" th:href="@{/reserva/disponibles}">
+                                    <i class="fa-solid fa-calendar-check me-2 text-primary"></i>[[#{menu.reservas}]]
+                                </a>
+                            </li>
+                            <li sec:authorize="hasRole('ROLE_CLIENTE')">
+                                <a class="dropdown-item" th:href="@{/progreso/listado}">
+                                    <i class="fa-solid fa-weight-scale me-2 text-primary"></i>[[#{menu.progreso}]]
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <!-- Administración: Planes, Usuarios, Permisos y Constantes -->
+                    <li class="nav-item dropdown" sec:authorize="hasRole('ROLE_ADMINISTRADOR')">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fa-solid fa-user-shield me-1"></i> [[#{menu.admin}]]
+                        </a>
+                        <ul class="dropdown-menu shadow-sm">
+                            <li>
+                                <a class="dropdown-item" th:href="@{/plan/listado}">
+                                    <i class="fa-solid fa-layer-group me-2 text-primary"></i>[[#{menu.planes}]]
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" th:href="@{/promocion/listado}">
+                                    <i class="fa-solid fa-bullhorn me-2 text-primary"></i>[[#{menu.promociones}]]
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"/></li>
+                            <li>
+                                <a class="dropdown-item" th:href="@{/usuario/listado}">
+                                    <i class="fa-solid fa-users-gear me-2 text-primary"></i>[[#{menu.usuarios}]]
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" th:href="@{/usuario_rol/mantenimiento}">
+                                    <i class="fa-solid fa-key me-2 text-primary"></i>[[#{menu.permisos}]]
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" th:href="@{/constante/listado}">
+                                    <i class="fa-solid fa-sliders me-2 text-primary"></i>[[#{menu.constantes}]]
                                 </a>
                             </li>
                         </ul>
                     </li>
                 </ul>
+
+                <div class="d-flex align-items-center flex-wrap flex-lg-nowrap gap-2">
+                    <!-- Selector de idiomas -->
+                    <ul class="navbar-nav">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fa-solid fa-globe me-1"></i> [[#{menu.idioma}]]
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                <li>
+                                    <a class="dropdown-item" href="?lang=es"
+                                       th:classappend="${#locale.language == 'es'} ? 'fw-semibold'">
+                                        <i class="fa-solid me-2"
+                                           th:classappend="${#locale.language == 'es'} ? 'fa-check text-success' : 'fa-language'"></i>[[#{menu.idioma.es}]]
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="?lang=en"
+                                       th:classappend="${#locale.language == 'en'} ? 'fw-semibold'">
+                                        <i class="fa-solid me-2"
+                                           th:classappend="${#locale.language == 'en'} ? 'fa-check text-success' : 'fa-language'"></i>[[#{menu.idioma.en}]]
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+
+                    <!-- Botón de Login y Registro cuando no está autenticado -->
+                    <ul class="navbar-nav gap-2" sec:authorize="!isAuthenticated()">
+                        <li class="nav-item my-auto">
+                            <a class="nav-link btn btn-outline-light px-3 py-1 my-1" th:href="@{/registro/nuevo}">
+                                <i class="fa-solid fa-user-plus me-1"></i>
+                                <span>[[#{accion.registrar}]]</span>
+                            </a>
+                        </li>
+                        <li class="nav-item my-auto">
+                            <a class="nav-link btn btn-outline-warning text-warning px-3 py-1 my-1" th:href="@{/login}">
+                                <i class="fa-solid fa-arrow-right-to-bracket me-1"></i>
+                                <span>[[#{login.titulo}]]</span>
+                            </a>
+                        </li>
+                    </ul>
+
+                    <!-- Datos de usuario y Logout cuando está autenticado -->
+                    <ul class="navbar-nav flex-row align-items-center gap-2" sec:authorize="isAuthenticated()">
+                        <li class="nav-item my-auto">
+                            <span class="nav-link d-flex align-items-center text-white py-1">
+                                <img th:if="${session.imagenUsuario != null and !session.imagenUsuario.isEmpty()}"
+                                     th:src="@{${session.imagenUsuario}}" alt="Perfil"
+                                     height="32" width="32" class="rounded-circle me-2 border border-warning" style="object-fit: cover;"/>
+                                <i th:unless="${session.imagenUsuario != null and !session.imagenUsuario.isEmpty()}"
+                                   class="fa-solid fa-circle-user text-warning me-2 fs-5"></i>
+                                <span sec:authentication="name" class="fw-semibold"></span>
+                            </span>
+                        </li>
+                        <li class="nav-item my-auto">
+                            <form method="post" th:action="@{/logout}" class="m-0">
+                                <button class="btn btn-sm btn-outline-light d-flex align-items-center gap-1" type="submit">
+                                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                                    <span>Logout</span>
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
             </div>
         </div>
     </nav>
@@ -164,6 +275,9 @@
 <!-- Fragmento #4: Footer de la aplicación -->
 <footer th:fragment="footer" class="py-4 mt-5 text-center d-print-none">
     <div class="container">
+        <div class="mb-2">
+            <img th:src="@{/img/logo/Logo.jpeg}" alt="TrackFit" class="tf-footer-logo"/>
+        </div>
         <p class="mb-1 fw-semibold text-white">TrackFit &copy; 2026 · [[#{aplicacion.eslogan}]]</p>
         <small class="text-white-50">[[#{nombre.equipo}]]</small>
     </div>

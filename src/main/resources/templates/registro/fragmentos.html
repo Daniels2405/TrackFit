@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <head th:replace="~{general/fragmentos :: head}"></head>
+    <body>
+        <!-- Fragmento #1: Formulario para registrar un nuevo usuario y enviar correo de activación -->
+        <section th:fragment="nuevoUsuario">
+            <div class="container my-5">
+                <div class="row justify-content-center mb-3">
+                    <div class="col-md-7 col-lg-6">
+                        <a th:href="@{/login}" class="btn btn-outline-secondary btn-sm">
+                            <i class="fa-solid fa-arrow-left me-1"></i> [[#{accion.regresar}]]
+                        </a>
+                    </div>
+                </div>
+                <div class="row justify-content-center">
+                    <div class="col-md-7 col-lg-6">
+                        <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+                            <div class="card-header tf-auth-banner text-white py-4 border-bottom border-warning border-3 position-relative">
+                                <img th:src="@{/img/instalaciones/zona2.jpeg}" alt="Estudio TrackFit" class="tf-auth-bg"/>
+                                <div class="tf-auth-overlay"></div>
+                                <div class="position-relative d-flex align-items-center justify-content-between gap-3">
+                                    <div>
+                                        <h4 class="fw-bold mb-1">
+                                            <i class="fa-solid fa-user-plus text-warning me-2"></i> [[#{registro.nuevo}]]
+                                        </h4>
+                                        <small class="text-white-50">[[#{aplicacion.eslogan}]]</small>
+                                    </div>
+                                    <img th:src="@{/img/logo/Logo.jpeg}" alt="TrackFit" class="tf-banner-logo rounded-2 d-none d-sm-block"/>
+                                </div>
+                            </div>
+                            <form method="POST" th:action="@{/registro/crearUsuario}" th:object="${usuario}">
+                                <div class="card-body p-4">
+                                    <div class="row g-3 mb-3">
+                                        <div class="col-md-6">
+                                            <label for="cedula" class="form-label fw-semibold">[[#{usuario.cedula}]] *</label>
+                                            <input type="text" id="cedula" class="form-control" name="cedula" maxlength="20" th:field="*{cedula}" required/>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="username" class="form-label fw-semibold">[[#{usuario.username}]] *</label>
+                                            <input type="text" id="username" class="form-control" name="username" maxlength="30" th:field="*{username}" required/>
+                                        </div>
+                                    </div>
+                                    <div class="row g-3 mb-3">
+                                        <div class="col-md-4">
+                                            <label for="nombre" class="form-label fw-semibold">[[#{usuario.nombre}]] *</label>
+                                            <input type="text" id="nombre" class="form-control" name="nombre" maxlength="30" th:field="*{nombre}" required/>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="apellido1" class="form-label fw-semibold">[[#{usuario.apellido1}]] *</label>
+                                            <input type="text" id="apellido1" class="form-control" name="apellido1" maxlength="30" th:field="*{apellido1}" required/>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="apellido2" class="form-label fw-semibold">[[#{usuario.apellido2}]]</label>
+                                            <input type="text" id="apellido2" class="form-control" name="apellido2" maxlength="30" th:field="*{apellido2}"/>
+                                        </div>
+                                    </div>
+                                    <div class="row g-3">
+                                        <div class="col-md-7">
+                                            <label for="correo" class="form-label fw-semibold">[[#{usuario.correo}]] *</label>
+                                            <input type="email" id="correo" class="form-control" name="correo" maxlength="75" th:field="*{correo}" required/>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <label for="telefono" class="form-label fw-semibold">[[#{usuario.telefono}]]</label>
+                                            <input type="text" id="telefono" class="form-control" name="telefono" maxlength="25" th:field="*{telefono}"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-footer bg-light text-end rounded-bottom-4 p-3">
+                                    <button type="submit" class="btn btn-success px-4">
+                                        <i class="fa-solid fa-envelope me-1"></i> [[#{usuario.activacion}]]
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Fragmento #2: Activar usuario y definir contraseña -->
+        <section th:fragment="activarUsuario">
+            <div class="container my-5">
+                <div class="row justify-content-center">
+                    <div class="col-md-7 col-lg-6">
+                        <div class="card shadow-lg border-0 rounded-4">
+                            <div class="card-header bg-dark text-white py-3 rounded-top-4 border-bottom border-warning border-3">
+                                <h4 class="fw-bold mb-0">
+                                    <i class="fa-solid fa-user-check text-warning me-2"></i> [[#{registro.activar}]]
+                                </h4>
+                            </div>
+                            <form method="POST" th:action="@{/registro/activar}" th:object="${usuario}">
+                                <div class="card-body p-4">
+                                    <div class="row g-3 mb-3">
+                                        <div class="col-md-6">
+                                            <label for="cedulaActiva" class="form-label fw-semibold">[[#{usuario.cedula}]]</label>
+                                            <input type="text" id="cedulaActiva" class="form-control bg-light" name="cedula" th:field="*{cedula}" readonly/>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="usernameActiva" class="form-label fw-semibold">[[#{usuario.username}]]</label>
+                                            <input type="text" id="usernameActiva" class="form-control bg-light" name="username" th:field="*{username}" readonly/>
+                                        </div>
+                                    </div>
+                                    <div class="row g-3 mb-3">
+                                        <div class="col-md-4">
+                                            <label for="nombreActiva" class="form-label fw-semibold">[[#{usuario.nombre}]] *</label>
+                                            <input type="text" id="nombreActiva" class="form-control" name="nombre" maxlength="30" th:field="*{nombre}" required/>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="apellido1Activa" class="form-label fw-semibold">[[#{usuario.apellido1}]] *</label>
+                                            <input type="text" id="apellido1Activa" class="form-control" name="apellido1" maxlength="30" th:field="*{apellido1}" required/>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="apellido2Activa" class="form-label fw-semibold">[[#{usuario.apellido2}]]</label>
+                                            <input type="text" id="apellido2Activa" class="form-control" name="apellido2" maxlength="30" th:field="*{apellido2}"/>
+                                        </div>
+                                    </div>
+                                    <div class="row g-3 mb-3">
+                                        <div class="col-md-7">
+                                            <label for="correoActiva" class="form-label fw-semibold">[[#{usuario.correo}]] *</label>
+                                            <input type="email" id="correoActiva" class="form-control" name="correo" maxlength="75" th:field="*{correo}" required/>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <label for="telefonoActiva" class="form-label fw-semibold">[[#{usuario.telefono}]]</label>
+                                            <input type="text" id="telefonoActiva" class="form-control" name="telefono" maxlength="25" th:field="*{telefono}"/>
+                                        </div>
+                                    </div>
+                                    <div class="mb-2">
+                                        <label for="passwordActiva" class="form-label fw-semibold">[[#{usuario.password}]] *</label>
+                                        <input type="password" id="passwordActiva" class="form-control" name="password" maxlength="512" required/>
+                                    </div>
+                                </div>
+                                <div class="card-footer bg-light text-end rounded-bottom-4 p-3">
+                                    <button type="submit" class="btn btn-success px-4">
+                                        <i class="fa-solid fa-check me-1"></i> [[#{usuario.activar}]]
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Fragmento #3: Recordar contraseña por usuario o correo -->
+        <section th:fragment="recordarUsuario">
+            <div class="container my-5">
+                <div class="row justify-content-center mb-3">
+                    <div class="col-md-6 col-lg-5">
+                        <a th:href="@{/login}" class="btn btn-outline-secondary btn-sm">
+                            <i class="fa-solid fa-arrow-left me-1"></i> [[#{accion.regresar}]]
+                        </a>
+                    </div>
+                </div>
+                <div class="row justify-content-center">
+                    <div class="col-md-6 col-lg-5">
+                        <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+                            <div class="card-header tf-auth-banner text-white py-3 border-bottom border-warning border-3 position-relative">
+                                <img th:src="@{/img/instalaciones/zona1.jpeg}" alt="TrackFit" class="tf-auth-bg"/>
+                                <div class="tf-auth-overlay"></div>
+                                <div class="position-relative d-flex align-items-center justify-content-between gap-3">
+                                    <h4 class="fw-bold mb-0">
+                                        <i class="fa-solid fa-key text-warning me-2"></i> [[#{registro.recordar}]]
+                                    </h4>
+                                    <img th:src="@{/img/logo/Logo.jpeg}" alt="TrackFit" class="tf-banner-logo rounded-2 d-none d-sm-block"/>
+                                </div>
+                            </div>
+                            <form method="POST" th:action="@{/registro/recordarUsuario}" th:object="${usuario}">
+                                <div class="card-body p-4">
+                                    <div class="mb-3">
+                                        <label for="usernameRecordar" class="form-label fw-semibold">[[#{usuario.username}]]</label>
+                                        <input type="text" id="usernameRecordar" class="form-control" name="username" th:field="*{username}"/>
+                                    </div>
+                                    <div class="mb-2">
+                                        <label for="correoRecordar" class="form-label fw-semibold">[[#{usuario.correo}]]</label>
+                                        <input type="email" id="correoRecordar" class="form-control" name="correo" th:field="*{correo}"/>
+                                    </div>
+                                </div>
+                                <div class="card-footer bg-light text-end rounded-bottom-4 p-3">
+                                    <button type="submit" class="btn btn-success px-4">
+                                        <i class="fa-solid fa-envelope me-1"></i> [[#{accion.recordar}]]
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Fragmento #4: Salida del proceso de registro o recuperación -->
+        <section th:fragment="salidaRegistro">
+            <div class="container my-5">
+                <div class="row justify-content-center">
+                    <div class="col-md-6 col-lg-5">
+                        <div class="card shadow-lg border-0 rounded-4 text-center">
+                            <div class="card-header bg-dark text-white py-3 rounded-top-4 border-bottom border-warning border-3">
+                                <h4 class="fw-bold mb-0" th:text="${titulo}">[[#{registro.activar}]]</h4>
+                            </div>
+                            <div class="card-body p-4">
+                                <p class="mb-4" th:text="${mensaje}"></p>
+                                <a th:href="@{/login}" class="btn btn-primary px-4">
+                                    <i class="fa-solid fa-arrow-right-to-bracket me-1"></i> [[#{login.titulo}]]
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </body>
+</html>

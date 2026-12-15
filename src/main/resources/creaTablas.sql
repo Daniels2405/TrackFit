@@ -83,6 +83,31 @@ create table usuario_rol (
   foreign key fk_usuarioRol_rol (id_rol) references rol(id_rol))
   ENGINE = InnoDB;
 
+-- Tabla de rutas de la aplicación
+  CREATE TABLE ruta (
+    id_ruta INT AUTO_INCREMENT NOT NULL,
+    ruta VARCHAR(255) NOT NULL,
+    id_rol INT NULL,
+    requiere_rol boolean NOT NULL DEFAULT TRUE,
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    fecha_modificacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CHECK ((requiere_rol = TRUE AND id_rol IS NOT NULL) OR (requiere_rol = FALSE AND id_rol IS NULL)),
+    PRIMARY KEY (id_ruta),
+    UNIQUE (ruta, id_rol),
+    FOREIGN KEY (id_rol) REFERENCES rol(id_rol)
+) ENGINE = InnoDB;
+
+-- Tabla de constantes de la aplicación
+CREATE TABLE constante (
+    id_constante INT AUTO_INCREMENT NOT NULL,
+    atributo VARCHAR(25) NOT NULL,
+    valor VARCHAR(150) NOT NULL,
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    fecha_modificacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id_constante),
+    UNIQUE (atributo)
+) ENGINE = InnoDB;
+
 -- ========== MÓDULO DE MEMBRESÍAS Y PAGOS ==========
 
 -- Tabla de planes de membresía (Standard, Premium, VIP)
@@ -301,8 +326,74 @@ create table promocion (
 
 -- --- Sección de Inserción de Datos (todos ficticios) ---
 
--- Inserción de roles
+-- ========== DATOS DEL MÓDULO DE SEGURIDAD ==========
+
+-- Inserción de roles (debe ir antes de ruta y usuario_rol, que dependen de rol)
 insert into rol (rol) values ('ADMINISTRADOR'), ('RECEPCION'), ('ENTRENADOR'), ('CLIENTE');
+
+-- Inserción de constantes de la aplicación
+INSERT INTO constante (atributo, valor) VALUES
+('dominio', 'localhost'),
+('servidor.http', 'http://localhost');
+
+-- Inserción de rutas con roles específicos
+-- 1 = ADMINISTRADOR, 2 = RECEPCION, 3 = ENTRENADOR, 4 = CLIENTE
+INSERT INTO ruta (ruta, id_rol) VALUES 
+('/usuario/**', 1),
+('/plan/**', 1),
+('/plan-beneficio/**', 1),
+('/promocion/**', 1),
+('/actividad/**', 1),
+('/horario/**', 1),
+('/reporte/**', 1),
+('/ruta/**', 1),
+('/constante/**', 1),
+('/usuario_rol/**', 1),
+('/cliente/**', 1),
+('/membresia/**', 1),
+('/pago/**', 1),
+('/rutina/**', 1),
+('/progreso/**', 1),
+('/reserva/**', 1),
+('/cliente/**', 2),
+('/membresia/**', 2),
+('/pago/**', 2),
+('/reporte/**', 2),
+('/actividad/listado', 2),
+('/horario/listado', 2),
+('/reserva/disponibles', 2),
+('/reserva/reservar', 2),
+('/reserva/cancelar', 2),
+('/reserva/inscritos', 2),
+('/rutina/listado', 3),
+('/rutina/crear', 3),
+('/rutina/agregarEjercicio', 3),
+('/rutina/quitarEjercicio', 3),
+('/progreso/**', 3),
+('/reserva/inscritos', 3),
+('/horario/listado', 3),
+('/rutina/mi-rutina', 4),
+('/reserva/disponibles', 4),
+('/reserva/reservar', 4),
+('/reserva/cancelar', 4),
+('/progreso/listado', 4),
+('/membresia/consulta', 4);
+
+-- Inserción de rutas que no requieren rol
+INSERT INTO ruta (ruta, requiere_rol) VALUES 
+('/', false),
+('/index', false),
+('/login', false),
+('/acceso_denegado', false),
+('/registro/**', false),
+('/js/**', false),
+('/css/**', false),
+('/webjars/**', false),
+('/img/**', false),
+('/imagenes/**', false),
+('/fav/**', false),
+('/error', false),
+('/errores/**', false);
 
 -- Inserción de usuarios: personal del gimnasio
 -- Contraseñas (BCrypt): admin = Admin2026*, recepcion = Recepcion2026*, entrenadores = Entrenador2026*
@@ -333,11 +424,16 @@ INSERT INTO usuario (cedula, username, password, nombre, apellido1, apellido2, c
 -- Asignación de roles a usuarios
 insert into usuario_rol (cedula, id_rol) values
 ('100000001', 1),
+('100000001', 2),
+('100000001', 3),
+('100000001', 4),
 ('100000002', 2),
 ('100000003', 3),
 ('100000004', 3);
 insert into usuario_rol (cedula, id_rol)
   select cedula, 4 from usuario where cedula like '2%';
+
+-- ========== DATOS DEL MÓDULO DE MEMBRESÍAS Y PAGOS ==========
 
 -- Inserción de planes de membresía
 INSERT INTO plan_membresia (nombre, precio, duracion_dias, anticipacion_reserva_dias, activo) VALUES
@@ -395,6 +491,8 @@ SELECT m.id_membresia, p.precio, m.fecha_inicio,
        '100000002'
 FROM membresia m JOIN plan_membresia p ON p.id_plan = m.id_plan;
 
+-- ========== DATOS DEL MÓDULO DE ACTIVIDADES Y RESERVAS ==========
+
 -- Inserción de actividades
 INSERT INTO actividad (nombre, descripcion, activo) VALUES
 ('Yoga',     'Clase de yoga para flexibilidad, equilibrio y respiración.', true),
@@ -445,6 +543,8 @@ INSERT INTO reserva (cedula_cliente, id_horario, estado) VALUES
 INSERT INTO reserva (cedula_cliente, id_horario, estado) VALUES
 ('200000002',6,'Confirmada');
 
+-- ========== DATOS DEL MÓDULO DE ENTRENAMIENTO ==========
+
 -- Inserción de ejercicios
 INSERT INTO ejercicio (nombre, descripcion) VALUES
 ('Press banca',      'Empuje horizontal con barra para pecho, hombros y tríceps.'),
@@ -472,18 +572,8 @@ INSERT INTO progreso (cedula_cliente, cedula_entrenador, fecha, peso, porcentaje
 ('200000001', '100000004', DATE_SUB(CURDATE(), INTERVAL 30 DAY), 81.00, 19.50, 'Buen avance en el primer mes'),
 ('200000001', '100000004', DATE_SUB(CURDATE(), INTERVAL 3 DAY),  78.00, 18.00, 'Mantiene la constancia');
 
--- --- Consultas de verificación (opcionales) ---
--- Cupos por horario: cupo máximo, reservas confirmadas y disponibles
--- SELECT h.id_horario, a.nombre, h.fecha, h.hora_inicio, h.cupo_maximo,
---        COUNT(r.id_reserva) AS reservados, h.cupo_maximo - COUNT(r.id_reserva) AS disponibles
--- FROM horario h
--- JOIN actividad a ON a.id_actividad = h.id_actividad
--- LEFT JOIN reserva r ON r.id_horario = h.id_horario AND r.estado = 'Confirmada'
--- GROUP BY h.id_horario, a.nombre, h.fecha, h.hora_inicio, h.cupo_maximo;
---
--- Estado de la membresía de cada cliente (Vigente/Vencida se calcula)
--- SELECT u.nombre, u.apellido1, p.nombre AS plan, m.fecha_vencimiento,
---        IF(m.estado = 'Activa' AND m.fecha_vencimiento >= CURDATE(), 'Vigente', 'Vencida') AS estado_actual
--- FROM membresia m
--- JOIN usuario u ON u.cedula = m.cedula_cliente
--- JOIN plan_membresia p ON p.id_plan = m.id_plan;
+-- ========== DATOS DEL MÓDULO DE MARKETING Y DISEÑO WEB ==========
+INSERT INTO promocion (titulo, descripcion, ruta_imagen, enlace_destino, fecha_inicio, fecha_fin, activo) VALUES
+('Plan Premium Sin Matrícula', 'Aprovecha acceso ampliado a Spinning, Pilates y rutinas personalizadas durante este mes.', '/img/instalaciones/zona1.jpeg', '/registro/nuevo', DATE_SUB(CURDATE(), INTERVAL 5 DAY), DATE_ADD(CURDATE(), INTERVAL 30 DAY), true),
+('Nuevo Estudio Funcional y Boxeo', 'Reserva tus sesiones grupales dirigidas con cupos en tiempo real desde tu cuenta TrackFit.', '/img/instalaciones/zona2.jpeg', '/reserva/disponibles', DATE_SUB(CURDATE(), INTERVAL 2 DAY), DATE_ADD(CURDATE(), INTERVAL 45 DAY), true),
+('Conoce Nuestras Instalaciones', 'Visita la recepción de TrackFit y descubre el plan ideal para tus objetivos de entrenamiento.', '/img/instalaciones/Entrada.jpeg', '#instalaciones', NULL, NULL, true);

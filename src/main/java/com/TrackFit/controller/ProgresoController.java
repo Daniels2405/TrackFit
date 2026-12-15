@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -16,6 +17,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.TrackFit.domain.Progreso;
 import com.TrackFit.service.ProgresoService;
+import com.TrackFit.service.UsuarioService;
 
 @Controller
 @RequiredArgsConstructor
@@ -23,15 +25,24 @@ import com.TrackFit.service.ProgresoService;
 public class ProgresoController {
 
     private final ProgresoService progresoService;
+    private final UsuarioService usuarioService;
     private final MessageSource messageSource;
 
     // HU18: historial de progreso (opcionalmente filtrado por cédula del cliente)
     @GetMapping("/listado")
     public String listado(
             @RequestParam(value = "cedula", required = false) String cedula,
+            Authentication authentication,
             Model model) {
 
-        if (cedula != null && !cedula.isBlank()) {
+        boolean puedeVerTodos = usuarioService.tieneAlgunRol(authentication, "ADMINISTRADOR", "ENTRENADOR");
+        if (!puedeVerTodos) {
+            cedula = usuarioService.getCedulaPorAuthentication(authentication);
+            model.addAttribute("progresos",
+                    (cedula != null && !cedula.isBlank())
+                            ? progresoService.getProgresosPorCliente(cedula)
+                            : java.util.Collections.emptyList());
+        } else if (cedula != null && !cedula.isBlank()) {
             model.addAttribute("progresos", progresoService.getProgresosPorCliente(cedula));
         } else {
             model.addAttribute("progresos", progresoService.getProgresos());
@@ -39,7 +50,9 @@ public class ProgresoController {
 
         // Para el filtro por cliente de la vista
         model.addAttribute("cedula", cedula);
-        model.addAttribute("clientes", progresoService.getClientesActivos());
+        if (puedeVerTodos) {
+            model.addAttribute("clientes", progresoService.getClientesActivos());
+        }
 
         return "progreso/listado";
     }

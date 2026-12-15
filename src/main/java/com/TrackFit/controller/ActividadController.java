@@ -14,6 +14,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 //Controlador encargado de gestionar las actividades del gimnasio
@@ -45,10 +47,10 @@ public class ActividadController {
     //Método que recibe y guarda los datos del formulario
     @PostMapping("/guardar")
     public String guardar(Actividad actividad,
+            @RequestParam(value = "imagenFile", required = false) MultipartFile imagenFile,
             RedirectAttributes redirectAttributes) {
 
         try {
-
             //Verifica que el nombre no esté vacío
             if (actividad.getNombre() == null
                     || actividad.getNombre().isBlank()) {
@@ -62,16 +64,16 @@ public class ActividadController {
             //Establece la actividad como activa
             actividad.setActivo(true);
 
-            //Guarda la actividad en la base de datos
-            actividadService.save(actividad);
+            //Guarda la actividad (y sube la imagen a Firebase dentro de la transacción)
+            actividadService.save(actividad, imagenFile);
 
             //Muestra un mensaje cuando se guarda correctamente
             redirectAttributes.addFlashAttribute(
                     "todoOk", mensaje("actividad.guardado.ok"));
 
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
 
-            //Muestra el mensaje cuando la actividad ya existe o cuando el nombre ingresado no es válido
+            //Muestra el mensaje cuando la actividad ya existe, el nombre o imagen no es válido
             redirectAttributes.addFlashAttribute(
                     "error", mensaje(e.getMessage() != null ? e.getMessage() : "error.general"));
 
